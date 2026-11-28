@@ -1,0 +1,4 @@
+# Histórico de versões
+
+- **0.1.0** · 28/11/2026 às 17:10 (UTC−04:00, horário da verificação final) · **Codex** · Navegação, 23 tópicos, identificação, editores, modais e suporte a vídeos.
+- **0.2.0** · 28/11/2026 às 17:37 (UTC−04:00) · **Codex** · Salvamento local, restauração e backups JSON versionados.

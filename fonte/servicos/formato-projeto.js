@@ -1,0 +1,92 @@
+import { topicos } from '../secoes/indice.js';
+import { criarProjeto } from '../estado/projeto.js';
+import { LIMITE_ARQUIVO, LIMITE_CAMPO, LIMITE_LINHAS, LIMITE_TEXTO } from '../estado/limites.js';
+
+const APLICACAO = 'MinhaDoc';
+const VERSAO_ESTRUTURA = 1;
+const VERSAO_MODELO = '2026';
+const EDITAVEIS = topicos.filter(({ tipo }) => tipo !== 'orientacao');
+const CAMPOS = Object.keys(criarProjeto().identificacao);
+const CAMPOS_ARQUIVO = CAMPOS.map((chave) => chave === 'mentor' ? 'orientador' : chave);
+const ETAPAS = ['', 'I', 'II', 'III', 'IV'];
+
+function exigir(condicao) {
+    if (!condicao) throw new Error('O arquivo contém campos inválidos ou excede os limites do projeto.');
+}
+
+function objeto(valor, chaves) {
+    exigir(valor !== null && typeof valor === 'object' && !Array.isArray(valor));
+    exigir(Object.keys(valor).length === chaves.length && chaves.every((chave) => Object.hasOwn(valor, chave)));
+    return valor;
+}
+
+function texto(valor, limite = LIMITE_CAMPO) {
+    exigir(typeof valor === 'string' && valor.length <= limite);
+    return valor;
+}
+
+function lista(valor, lerItem) {
+    exigir(Array.isArray(valor) && valor.length <= LIMITE_LINHAS);
+    return valor.map(lerItem);
+}
+
+function lerConteudo(valor, secao) {
+    if (secao.tipo === 'texto') return texto(valor, LIMITE_TEXTO);
+    if (secao.tipo === 'lista') return lista(valor, (item) => texto(item));
+    const colunas = Object.keys(secao.colunas);
+    return lista(valor, (linha) => {
+        objeto(linha, colunas);
+        return Object.fromEntries(colunas.map((chave) => [chave, texto(linha[chave])]));
+    });
+}
+
+function lerVersaoUm(dados) {
+    objeto(dados, ['aplicacao', 'versaoEstrutura', 'versaoModelo', 'projeto', 'secoes']);
+    if (dados.versaoModelo !== VERSAO_MODELO) {
+        throw new Error('O modelo documental deste arquivo não é compatível com esta versão.');
+    }
+    const projeto = objeto(dados.projeto, CAMPOS_ARQUIVO);
+    const secoes = objeto(dados.secoes, EDITAVEIS.map(({ identificador }) => identificador));
+    exigir(ETAPAS.includes(projeto.etapa));
+    return {
+        identificacao: Object.fromEntries(CAMPOS.map((chave, indice) => {
+            const valor = projeto[CAMPOS_ARQUIVO[indice]];
+            return [chave, chave === 'integrantes' ? lista(valor, (item) => texto(item)) : texto(valor)];
+        })),
+        conteudos: Object.fromEntries(EDITAVEIS.map((secao) => {
+            const id = secao.identificador;
+            const { conteudo, validacao } = objeto(secoes[id], ['conteudo', 'validacao']);
+            exigir(validacao === null);
+            return [id, lerConteudo(conteudo, secao)];
+        })),
+    };
+}
+
+export function lerProjeto(conteudo) {
+    if (new TextEncoder().encode(conteudo).length > LIMITE_ARQUIVO) {
+        throw new Error('O arquivo excede o limite de 4 MiB.');
+    }
+    let dados;
+    try {
+        dados = JSON.parse(conteudo);
+    } catch {
+        throw new Error('O arquivo não contém JSON válido.');
+    }
+    if (dados?.aplicacao !== APLICACAO) throw new Error('Selecione um arquivo de projeto do MinhaDoc.');
+    switch (dados.versaoEstrutura) {
+        case 1: return lerVersaoUm(dados);
+        default: throw new Error('A versão do arquivo não é compatível com esta versão do MinhaDoc.');
+    }
+}
+
+export function escreverProjeto({ identificacao, conteudos }) {
+    return JSON.stringify({
+        aplicacao: APLICACAO,
+        versaoEstrutura: VERSAO_ESTRUTURA,
+        versaoModelo: VERSAO_MODELO,
+        projeto: Object.fromEntries(CAMPOS.map((chave, indice) => [CAMPOS_ARQUIVO[indice], identificacao[chave]])),
+        secoes: Object.fromEntries(EDITAVEIS.map(({ identificador }) => [
+            identificador, { conteudo: conteudos[identificador], validacao: null },
+        ])),
+    });
+}

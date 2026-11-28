@@ -1,0 +1,135 @@
+import { cabecalho, menuLateral } from './componentes/navegacao.js';
+import { controlesArquivos } from './componentes/arquivos-projeto.js';
+import { elemento } from './componentes/elementos.js';
+import { atualizarEstadoSecao, mostrarDocumentacao } from './paginas/documentacao.js';
+import { criarProjeto } from './estado/projeto.js';
+import { resolverRota } from './rotas.js';
+import { armazenamentoProjeto, CHAVE_PROJETO, MENSAGENS } from './servicos/armazenamento.js';
+import { exportarProjeto, importarProjeto } from './servicos/arquivos-projeto.js';
+
+const MODELO_VAZIO = JSON.stringify(criarProjeto());
+
+export function iniciarAplicacao(raiz) {
+    const armazenamento = armazenamentoProjeto();
+    let projeto = armazenamento.carregar();
+    let mensagem = '';
+    let selecaoArquivo = 0;
+    let secaoAtiva;
+
+    function informar(texto) {
+        mensagem = texto;
+        raiz.querySelector('.mensagem-arquivos').textContent = texto;
+    }
+
+    function mostrarEstado(estado) {
+        const aviso = raiz.querySelector('.estado-armazenamento');
+        const texto = MENSAGENS[estado];
+        if (aviso.textContent !== texto) aviso.textContent = texto;
+    }
+
+    function gravarEdicao(evento) {
+        if (!evento.target.closest('main')) return;
+        mostrarEstado(armazenamento.salvar(projeto));
+        atualizarEstadoSecao(raiz, projeto.conteudos[secaoAtiva?.identificador]);
+    }
+
+    async function importar(arquivo) {
+        const selecao = ++selecaoArquivo;
+        informar('Verificando o arquivo…');
+        let importado;
+        try {
+            importado = await importarProjeto(arquivo);
+        } catch (erro) {
+            if (selecao === selecaoArquivo) informar(erro.message);
+            return;
+        }
+        if (selecao !== selecaoArquivo) return;
+        const estado = armazenamento.obterEstado();
+        const temProjeto = JSON.stringify(projeto) !== MODELO_VAZIO
+            || ['restaurado', 'invalido', 'conflito', 'indisponivel'].includes(estado);
+        if (temProjeto && !window.confirm('Substituir o projeto atual pelo conteúdo deste arquivo?')) {
+            informar('Importação cancelada.');
+            return;
+        }
+        const resultado = armazenamento.salvar(importado, { substituir: temProjeto });
+        mostrarEstado(resultado);
+        if (resultado !== 'salvo') {
+            informar('A importação não foi concluída. O projeto atual foi preservado.');
+            return;
+        }
+        projeto = importado;
+        mensagem = 'Projeto importado e salvo neste navegador.';
+        exibir();
+        raiz.querySelector('.acoes-arquivos button').focus();
+    }
+
+    function exportar() {
+        try {
+            exportarProjeto(projeto);
+            informar('Backup JSON preparado para download.');
+        } catch {
+            informar('Não foi possível preparar o backup JSON.');
+        }
+    }
+
+    function exibir(moverFoco = false) {
+        const rolagemSumario = raiz.querySelector('.lateral nav')?.scrollTop ?? 0;
+        const rota = resolverRota(window.location.hash);
+        secaoAtiva = rota.secao;
+        const pagina = rota.secao
+            ? mostrarDocumentacao(rota.secao, projeto)
+            : elemento('article', {}, elemento('h1', { tabindex: '-1' }, rota.pagina.titulo),
+                elemento('p', { class: 'descricao' }, rota.pagina.descricao), rota.pagina.mostrar());
+        const principal = elemento('main', { id: 'conteudo' }, pagina);
+        const atalho = elemento('a', { class: 'atalho', href: '#conteudo' }, 'Ir para o conteúdo');
+        atalho.addEventListener('click', (evento) => {
+            evento.preventDefault();
+            principal.querySelector('h1').focus();
+        });
+
+        const arquivos = controlesArquivos({
+            importar, exportar, mensagem, estado: MENSAGENS[armazenamento.obterEstado()],
+        });
+        const lateral = menuLateral(rota.secao, arquivos);
+        raiz.replaceChildren(atalho, cabecalho(rota),
+            elemento('div', { class: 'estrutura' }, lateral, principal),
+            elemento('footer', {}, 'MinhaDoc 0.2 · Análise e Desenvolvimento de Sistemas'));
+        const sumario = lateral.querySelector('nav');
+        sumario.scrollTop = rolagemSumario;
+        const ativo = sumario.querySelector('[aria-current]');
+        if (ativo && ativo.getBoundingClientRect().bottom > sumario.getBoundingClientRect().bottom) {
+            sumario.scrollTop += ativo.getBoundingClientRect().bottom - sumario.getBoundingClientRect().bottom;
+        }
+        if (ativo && ativo.getBoundingClientRect().top < sumario.getBoundingClientRect().top) {
+            sumario.scrollTop -= sumario.getBoundingClientRect().top - ativo.getBoundingClientRect().top;
+        }
+        document.title = pagina.querySelector('h1').textContent + ' · MinhaDoc';
+        if (moverFoco) {
+            window.scrollTo(0, 0);
+            principal.querySelector('h1').focus();
+        }
+    }
+
+    function navegar() { exibir(true); }
+    function sincronizarAviso(evento) {
+        if (evento.key === CHAVE_PROJETO || evento.key === null) {
+            mostrarEstado(armazenamento.verificarAlteracao(evento.newValue));
+        }
+    }
+
+    raiz.addEventListener('input', gravarEdicao);
+    raiz.addEventListener('projetoalterado', gravarEdicao);
+    window.addEventListener('storage', sincronizarAviso);
+    window.addEventListener('hashchange', navegar);
+    exibir();
+    return () => {
+        selecaoArquivo++;
+        raiz.removeEventListener('input', gravarEdicao);
+        raiz.removeEventListener('projetoalterado', gravarEdicao);
+        window.removeEventListener('storage', sincronizarAviso);
+        window.removeEventListener('hashchange', navegar);
+    };
+}
+
+const raiz = document.querySelector('#aplicacao');
+if (raiz) iniciarAplicacao(raiz);
