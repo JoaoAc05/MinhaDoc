@@ -16,5 +16,6 @@ export function criarProjeto() {
             topicos.filter(({ tipo }) => tipo !== 'orientacao')
                 .map(({ identificador, tipo }) => [identificador, tipo === 'texto' ? '' : []]),
         ),
+        validacoes: {},
     };
 }

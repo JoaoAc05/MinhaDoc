@@ -46,7 +46,7 @@ export const paginas = [
         id: 'inteligencia-artificial',
         titulo: 'Inteligência artificial',
         descricao: 'Use IA externa para pedir perguntas, apontamentos de clareza e sugestões de pesquisa. Confira afirmações e referências nas fontes originais e preserve sua autoria.',
-        mostrar: () => elemento('p', { class: 'aviso' }, 'Avaliação no MinhaDoc prevista para a versão 0.3. O material para tutor externo está previsto para a 0.4.'),
+        mostrar: () => elemento('p', { class: 'aviso' }, 'Ao solicitar uma avaliação, confira os dados enviados ao Gemini. O feedback orienta a revisão e não atribui nota acadêmica.'),
     },
     {
         id: 'ferramentas',

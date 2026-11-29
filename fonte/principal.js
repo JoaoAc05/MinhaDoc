@@ -1,7 +1,8 @@
 import { cabecalho, menuLateral } from './componentes/navegacao.js';
 import { controlesArquivos } from './componentes/arquivos-projeto.js';
 import { elemento } from './componentes/elementos.js';
-import { atualizarEstadoSecao, mostrarDocumentacao } from './paginas/documentacao.js';
+import { mostrarDocumentacao } from './paginas/documentacao.js';
+import { criarAvaliador } from './componentes/avaliacao.js';
 import { criarProjeto } from './estado/projeto.js';
 import { resolverRota } from './rotas.js';
 import { armazenamentoProjeto, CHAVE_PROJETO, MENSAGENS } from './servicos/armazenamento.js';
@@ -9,12 +10,12 @@ import { exportarProjeto, importarProjeto } from './servicos/arquivos-projeto.js
 
 const MODELO_VAZIO = JSON.stringify(criarProjeto());
 
-export function iniciarAplicacao(raiz) {
+export function iniciarAplicacao(raiz, configuracao) {
     const armazenamento = armazenamentoProjeto();
     let projeto = armazenamento.carregar();
     let mensagem = '';
     let selecaoArquivo = 0;
-    let secaoAtiva;
+    const avaliador = criarAvaliador(() => projeto, gravarProjeto, configuracao);
 
     function informar(texto) {
         mensagem = texto;
@@ -27,10 +28,14 @@ export function iniciarAplicacao(raiz) {
         if (aviso.textContent !== texto) aviso.textContent = texto;
     }
 
+    function gravarProjeto() {
+        mostrarEstado(armazenamento.salvar(projeto));
+    }
+
     function gravarEdicao(evento) {
         if (!evento.target.closest('main')) return;
-        mostrarEstado(armazenamento.salvar(projeto));
-        atualizarEstadoSecao(raiz, projeto.conteudos[secaoAtiva?.identificador]);
+        gravarProjeto();
+        avaliador.atualizar();
     }
 
     async function importar(arquivo) {
@@ -58,6 +63,7 @@ export function iniciarAplicacao(raiz) {
             return;
         }
         projeto = importado;
+        avaliador.reiniciar();
         mensagem = 'Projeto importado e salvo neste navegador.';
         exibir();
         raiz.querySelector('.acoes-arquivos button').focus();
@@ -75,9 +81,9 @@ export function iniciarAplicacao(raiz) {
     function exibir(moverFoco = false) {
         const rolagemSumario = raiz.querySelector('.lateral nav')?.scrollTop ?? 0;
         const rota = resolverRota(window.location.hash);
-        secaoAtiva = rota.secao;
+        avaliador.fecharTela();
         const pagina = rota.secao
-            ? mostrarDocumentacao(rota.secao, projeto)
+            ? mostrarDocumentacao(rota.secao, projeto, avaliador)
             : elemento('article', {}, elemento('h1', { tabindex: '-1' }, rota.pagina.titulo),
                 elemento('p', { class: 'descricao' }, rota.pagina.descricao), rota.pagina.mostrar());
         const principal = elemento('main', { id: 'conteudo' }, pagina);
@@ -93,7 +99,7 @@ export function iniciarAplicacao(raiz) {
         const lateral = menuLateral(rota.secao, arquivos);
         raiz.replaceChildren(atalho, cabecalho(rota),
             elemento('div', { class: 'estrutura' }, lateral, principal),
-            elemento('footer', {}, 'MinhaDoc 0.2 · Análise e Desenvolvimento de Sistemas'));
+            elemento('footer', {}, 'MinhaDoc 0.3 · Análise e Desenvolvimento de Sistemas'));
         const sumario = lateral.querySelector('nav');
         sumario.scrollTop = rolagemSumario;
         const ativo = sumario.querySelector('[aria-current]');
@@ -124,6 +130,7 @@ export function iniciarAplicacao(raiz) {
     exibir();
     return () => {
         selecaoArquivo++;
+        avaliador.encerrar();
         raiz.removeEventListener('input', gravarEdicao);
         raiz.removeEventListener('projetoalterado', gravarEdicao);
         window.removeEventListener('storage', sincronizarAviso);

@@ -14,15 +14,7 @@ function mostrarEditor(secao, conteudos) {
     return editorTexto(valor, (texto) => { conteudos[identificador] = texto; });
 }
 
-export function atualizarEstadoSecao(pagina, conteudo) {
-    const estado = pagina.querySelector('.estado-secao');
-    if (!estado) return;
-    const valores = typeof conteudo === 'string' ? [conteudo]
-        : conteudo.flatMap((linha) => typeof linha === 'string' ? [linha] : Object.values(linha));
-    estado.textContent = valores.some((valor) => valor.trim()) ? 'Não validado' : 'Seção vazia';
-}
-
-export function mostrarDocumentacao(secao, projeto) {
+export function mostrarDocumentacao(secao, projeto, avaliador) {
     const pagina = elemento('article', { class: 'documentacao' },
         elemento('p', { class: 'contexto-pagina' }, 'Projeto Interdisciplinar · Documentação'),
         elemento('h1', { tabindex: '-1' }, tituloCompleto(secao)));
@@ -45,12 +37,7 @@ export function mostrarDocumentacao(secao, projeto) {
         } else if (secao.tipo) {
             pagina.append(elemento('section', { class: 'painel', 'aria-labelledby': 'titulo-editor' },
                 elemento('h2', { id: 'titulo-editor' }, 'Editor da seção'),
-                mostrarEditor(secao, projeto.conteudos),
-                elemento('p', { class: 'estado-secao texto-secundario' }),
-                elemento('div', { class: 'validacao' },
-                    elemento('button', { type: 'button', disabled: '' }, 'Validar'),
-                    elemento('p', {}, 'Avaliação por IA prevista para a versão 0.3.'))));
-            atualizarEstadoSecao(pagina, projeto.conteudos[secao.identificador]);
+                mostrarEditor(secao, projeto.conteudos), avaliador.montar(secao)));
         }
     }
 

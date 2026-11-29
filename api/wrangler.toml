@@ -1,0 +1,19 @@
+name = "minhadoc-api"
+main = "fonte/principal.js"
+compatibility_date = "2026-11-20"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ORIGENS_PERMITIDAS = "https://joaoac05.github.io/MinhaDoc/"
+MODELO_GEMINI = "gemini-3.1-flash-lite"
+
+[[ratelimits]]
+name = "LIMITE_VERIFICACAO"
+namespace_id = "19302"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "LIMITE_VALIDACAO"
+namespace_id = "19301"
+simple = { limit = 6, period = 60 }

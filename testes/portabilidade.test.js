@@ -22,7 +22,7 @@ describe('Formato versionado', () => {
         const projeto = prepararProjeto();
         const texto = escreverProjeto(projeto);
         const dados = JSON.parse(texto);
-        expect(dados.versaoEstrutura).toBe(1);
+        expect(dados.versaoEstrutura).toBe(2);
         expect(dados.versaoModelo).toBe('2026');
         expect(dados.projeto.orientador).toBe('Mentoria');
         expect(dados.secoes.der).toBeUndefined();
@@ -40,7 +40,7 @@ describe('Formato versionado', () => {
         const texto = escreverProjeto(prepararProjeto());
         const alteracoes = [
             (dados) => { dados.aplicacao = 'Outra'; },
-            (dados) => { dados.versaoEstrutura = 2; },
+            (dados) => { dados.versaoEstrutura = 3; },
             (dados) => { dados.versaoModelo = '2025'; },
             (dados) => { delete dados.projeto.titulo; },
             (dados) => { dados.projeto.integrantes = Array(LIMITE_LINHAS + 1).fill('Ana'); },

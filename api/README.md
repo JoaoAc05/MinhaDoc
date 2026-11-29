@@ -1,0 +1,58 @@
+# API do MinhaDoc 0.3
+
+## Verificação local
+
+Na raiz do projeto, execute:
+
+```sh
+npm install
+npm run lint
+npm test
+npm run build
+npx wrangler deploy --config api/wrangler.toml --dry-run --outdir dist-api
+```
+
+O último comando só empacota o Worker. Os testes automatizados usam respostas simuladas de Siteverify e Gemini, sem rede, domínio ou chaves. As [chaves oficiais de teste do Turnstile](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) funcionam sem domínio real, mas o sucesso simulado não traz a ação e retorna um hostname fixo. Por isso a validação de produção permanece estrita e o teste de ponta a ponta com widget real é feito no endereço autorizado.
+
+## 1. Descobrir o endereço do site
+
+1. Se ainda não houver um repositório remoto, crie um no GitHub e envie o código. Confirme que a visibilidade do repositório é apropriada antes de publicar.
+2. Em **Settings → Pages → Build and deployment**, selecione **GitHub Actions** como fonte. Deixe as duas variáveis públicas da IA ausentes na primeira publicação.
+3. Em **Actions → Publicar MinhaDoc no GitHub Pages → Run workflow**, rode o fluxo manual. Copie o endereço exibido em **Settings → Pages**. Veja [configuração da fonte de publicação](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+4. Se o endereço for, por exemplo, `https://usuario.github.io/MinhaDoc/`, o hostname do widget é `usuario.github.io` e a origem para CORS é `https://usuario.github.io`. A API terá seu próprio endereço. O caminho `/MinhaDoc/` não entra em nenhuma das duas configurações. Outros projetos sob esse mesmo hostname compartilham a origem do navegador. Use um hostname dedicado se precisar isolar origens.
+
+## 2. Criar o widget e o Worker
+
+1. No painel da Cloudflare, abra **Turnstile → Add widget**. Dê um nome ao widget, adicione o hostname do site e selecione **Managed**. Copie a **site key** e mantenha a **secret key** em local seguro. Consulte [como criar um widget](https://developers.cloudflare.com/turnstile/get-started/widget-management/).
+2. Com a implantação autorizada, execute os comandos abaixo na raiz do projeto. O login abre o navegador para você autorizar sua conta. Se for seu primeiro Worker, habilite o subdomínio `workers.dev` no painel quando solicitado. Use o plano gratuito e mantenha `ORIGENS_PERMITIDAS` vazia durante a criação inicial.
+3. Cadastre os valores nos prompts dos comandos `secret put`. O nome da variável é público, o valor é segredo.
+
+```sh
+npx wrangler login
+npx wrangler deploy --config api/wrangler.toml
+npx wrangler secret put CHAVE_API_GEMINI --config api/wrangler.toml
+npx wrangler secret put CHAVE_SECRETA_TURNSTILE --config api/wrangler.toml
+```
+
+Use a chave já criada no Google AI Studio para `CHAVE_API_GEMINI` e a **secret key** do widget para `CHAVE_SECRETA_TURNSTILE`. Se preferir, cadastre os dois como **Secret** em **Workers & Pages → minhadoc-api → Settings → Variables and Secrets**. Evite colocar os valores no chat, repositório, JSON, variáveis `VITE_` ou argumentos de terminal. Consulte [Wrangler](https://developers.cloudflare.com/workers/get-started/guide/) e [segredos de Workers](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+## 3. Ativar e testar
+
+1. Preencha `ORIGENS_PERMITIDAS` no `api/wrangler.toml` com a origem do site confirmada. Execute novamente `npx wrangler deploy --config api/wrangler.toml`.
+2. No GitHub, em **Settings → Secrets and variables → Actions → Variables**, crie as duas **variáveis públicas**:
+   - `VITE_API_VALIDACAO_URL` recebe o endereço HTTPS do Worker com o caminho `/validar`.
+   - `VITE_TURNSTILE_SITE_KEY` recebe a **site key** do widget.
+3. Execute novamente o fluxo manual **Publicar MinhaDoc no GitHub Pages**.
+4. Abra o site, preencha um tópico com conteúdo fictício, clique em **Validar** e confirme o envio depois do Turnstile. Confira a pontuação, a revisão da escrita, o intervalo de cinco minutos, a restauração do feedback ao recarregar e a indicação de avaliação desatualizada ao editar.
+5. No Google AI Studio, confirme cota e acesso ao modelo `gemini-3.1-flash-lite` no projeto da chave. Registre a latência e revise o feedback com exemplos fictícios de texto, lista e tabela antes de liberar para a turma. O [plano gratuito do Gemini](https://ai.google.dev/gemini-api/docs/pricing) pode usar o conteúdo para melhoria de produtos. Confira os [termos vigentes](https://ai.google.dev/gemini-api/terms) e a autorização institucional antes de disponibilizar a IA.
+
+Para suspender os envios imediatamente, esvazie `ORIGENS_PERMITIDAS` e publique o Worker novamente. Remova as duas variáveis públicas e refaça o build do site para desabilitar o botão.
+
+## Limites desta entrega
+
+- Há dois limites iniciais aproximados por localidade Cloudflare, de 30 verificações e 6 consultas Gemini por minuto. O intervalo de cinco minutos no navegador é separado do projeto e independe de importação. Onde disponível, o navegador usa Web Locks para evitar chamadas simultâneas entre abas.
+- Os limites regionais e a cota do projeto no Gemini são as proteções desta entrega. Um teto estrito mundial e um controle estrito de concorrência no servidor dependem de estado coordenado, como Durable Objects, e ficam para decisão explícita. CORS e Turnstile auxiliam na mitigação de abuso em uma API pública. [Rate Limiting e limites estritos](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+- O Worker nunca envia token Turnstile ou identificação dos integrantes e do mentor ao Gemini. Pode haver dados pessoais no conteúdo escrito pelo próprio aluno. A interface pede sua remoção antes do envio.
+- As rubricas e os pesos são iniciais, versionados no código e sujeitos à revisão pedagógica. Ao mudar uma rubrica, incremente `VERSAO_CRITERIOS` em `compartilhado/contrato.js`. Os backups são editáveis pelo usuário e não constituem comprovação de uma avaliação.
+- A persistência muda para a estrutura 2. A leitura migra automaticamente a estrutura 1 da versão 0.2. O intervalo de validação fica fora do backup.
+- A configuração inicial mantém a IA indisponível até a definição do site e dos dois segredos. Testes simulados e empacotamento não substituem a prova real de Turnstile, Gemini e cotas.

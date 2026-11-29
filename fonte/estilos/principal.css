@@ -81,6 +81,8 @@ h3 { font-size: 1.05rem; }
 .aviso { border-inline-start: .23rem solid var(--verde); background: var(--verde-claro); padding: .65rem .85rem; }
 .aviso, .texto-secundario, .contador, .validacao, footer { color: var(--texto-secundario); font-size: .875rem; }
 .apoio, .validacao { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
+.bloco-validacao { display: grid; gap: .65rem; }
+.bloco-validacao > :empty, .validacao > :empty { display: none; }
 .apoio .video { flex-basis: 100%; max-width: 44rem; aspect-ratio: 16/9; border: 0; }
 .contador { margin-top: .5rem; }
 .linhas-editor { display: grid; gap: .65rem; justify-items: start; min-width: 0; }

@@ -1,9 +1,10 @@
 import { topicos } from '../secoes/indice.js';
 import { criarProjeto } from '../estado/projeto.js';
 import { LIMITE_ARQUIVO, LIMITE_CAMPO, LIMITE_LINHAS, LIMITE_TEXTO } from '../estado/limites.js';
+import { avaliacaoValida } from '../../compartilhado/contrato.js';
 
 const APLICACAO = 'MinhaDoc';
-const VERSAO_ESTRUTURA = 1;
+const VERSAO_ESTRUTURA = 2;
 const VERSAO_MODELO = '2026';
 const EDITAVEIS = topicos.filter(({ tipo }) => tipo !== 'orientacao');
 const CAMPOS = Object.keys(criarProjeto().identificacao);
@@ -30,7 +31,7 @@ function lista(valor, lerItem) {
     return valor.map(lerItem);
 }
 
-function lerConteudo(valor, secao) {
+export function lerConteudo(valor, secao) {
     if (secao.tipo === 'texto') return texto(valor, LIMITE_TEXTO);
     if (secao.tipo === 'lista') return lista(valor, (item) => texto(item));
     const colunas = Object.keys(secao.colunas);
@@ -40,7 +41,7 @@ function lerConteudo(valor, secao) {
     });
 }
 
-function lerVersaoUm(dados) {
+function lerEstrutura(dados, verificarValidacao) {
     objeto(dados, ['aplicacao', 'versaoEstrutura', 'versaoModelo', 'projeto', 'secoes']);
     if (dados.versaoModelo !== VERSAO_MODELO) {
         throw new Error('O modelo documental deste arquivo não é compatível com esta versão.');
@@ -48,6 +49,7 @@ function lerVersaoUm(dados) {
     const projeto = objeto(dados.projeto, CAMPOS_ARQUIVO);
     const secoes = objeto(dados.secoes, EDITAVEIS.map(({ identificador }) => identificador));
     exigir(ETAPAS.includes(projeto.etapa));
+    const validacoes = {};
     return {
         identificacao: Object.fromEntries(CAMPOS.map((chave, indice) => {
             const valor = projeto[CAMPOS_ARQUIVO[indice]];
@@ -56,9 +58,11 @@ function lerVersaoUm(dados) {
         conteudos: Object.fromEntries(EDITAVEIS.map((secao) => {
             const id = secao.identificador;
             const { conteudo, validacao } = objeto(secoes[id], ['conteudo', 'validacao']);
-            exigir(validacao === null);
+            exigir(validacao === null || verificarValidacao(validacao));
+            if (validacao !== null) validacoes[id] = validacao;
             return [id, lerConteudo(conteudo, secao)];
         })),
+        validacoes,
     };
 }
 
@@ -74,19 +78,20 @@ export function lerProjeto(conteudo) {
     }
     if (dados?.aplicacao !== APLICACAO) throw new Error('Selecione um arquivo de projeto do MinhaDoc.');
     switch (dados.versaoEstrutura) {
-        case 1: return lerVersaoUm(dados);
+        case 1: return lerEstrutura(dados, () => false);
+        case 2: return lerEstrutura(dados, avaliacaoValida);
         default: throw new Error('A versão do arquivo não é compatível com esta versão do MinhaDoc.');
     }
 }
 
-export function escreverProjeto({ identificacao, conteudos }) {
+export function escreverProjeto({ identificacao, conteudos, validacoes }) {
     return JSON.stringify({
         aplicacao: APLICACAO,
         versaoEstrutura: VERSAO_ESTRUTURA,
         versaoModelo: VERSAO_MODELO,
         projeto: Object.fromEntries(CAMPOS.map((chave, indice) => [CAMPOS_ARQUIVO[indice], identificacao[chave]])),
         secoes: Object.fromEntries(EDITAVEIS.map(({ identificador }) => [
-            identificador, { conteudo: conteudos[identificador], validacao: null },
+            identificador, { conteudo: conteudos[identificador], validacao: validacoes[identificador] ?? null },
         ])),
     });
 }

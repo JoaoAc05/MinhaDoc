@@ -1,0 +1,81 @@
+import { avaliacaoValida, identificarConteudo } from '../../compartilhado/contrato.js';
+import { lerConteudo } from './formato-projeto.js';
+
+export const CHAVE_INTERVALO = 'minhadoc.avaliacao.ate';
+export const INTERVALO = 300_000;
+
+export const configuracaoValidacao = {
+    endereco: import.meta.env.VITE_API_VALIDACAO_URL,
+    chaveSite: import.meta.env.VITE_TURNSTILE_SITE_KEY,
+};
+
+const MENSAGENS = {
+    'cota-gemini': 'A cota gratuita do Gemini foi atingida. Tente novamente mais tarde.',
+    'limite-api': 'A API está recebendo muitas solicitações. Tente novamente em instantes.',
+    'token-invalido': 'A verificação expirou ou falhou. Abra a validação novamente.',
+    'conteudo-extenso': 'O conteúdo é extenso demais para uma avaliação. Limite a solicitação a 24.000 unidades de texto.',
+    'resposta-invalida': 'A resposta do Gemini não pôde ser utilizada.',
+};
+
+export function montarConsulta(projeto, secao) {
+    return {
+        identificadorSecao: secao.identificador,
+        tituloProjeto: projeto.identificacao.titulo,
+        etapaProjeto: projeto.identificacao.etapa,
+        conteudo: lerConteudo(projeto.conteudos[secao.identificador], secao),
+    };
+}
+
+export function criarIntervalo() {
+    let memoria = 0;
+    function ler() {
+        try {
+            const valor = window.localStorage.getItem(CHAVE_INTERVALO);
+            if (valor === null) return memoria;
+            const salvo = Number(valor) || 0;
+            return Math.max(salvo, memoria);
+        } catch {
+            return memoria;
+        }
+    }
+    function escrever(valor) {
+        memoria = valor;
+        try {
+            window.localStorage.setItem(CHAVE_INTERVALO, String(valor));
+        } catch {
+            // O intervalo continua válido em memória quando o navegador bloqueia a gravação.
+        }
+    }
+    return {
+        restante: () => Math.max(0, Math.ceil((ler() - Date.now()) / 1000)),
+        reservar() {
+            if (ler() > Date.now()) return null;
+            const reserva = Date.now() + INTERVALO;
+            escrever(reserva);
+            return reserva;
+        },
+        liberar(reserva) {
+            if (ler() === reserva) escrever(0);
+        },
+    };
+}
+
+export async function solicitarAvaliacao(endereco, consulta, token) {
+    const resposta = await fetch(endereco, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...consulta, tokenVerificacao: token }),
+        signal: AbortSignal.timeout(30_000),
+        credentials: 'omit',
+        redirect: 'error',
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok) {
+        return { erro: MENSAGENS[dados?.codigo] ?? 'A avaliação está indisponível. Tente novamente mais tarde.',
+            liberarIntervalo: dados?.consumida === false };
+    }
+    if (!avaliacaoValida(dados) || dados.identificadorConteudo !== await identificarConteudo(consulta)) {
+        return { erro: MENSAGENS['resposta-invalida'] };
+    }
+    return { avaliacao: dados };
+}
