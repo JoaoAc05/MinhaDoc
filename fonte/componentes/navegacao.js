@@ -18,8 +18,16 @@ export function cabecalho(rota) {
     ];
     return elemento('header', { class: 'cabecalho' },
         elemento('div', { class: 'barra' },
-            elemento('div', { class: 'marca' }, elemento('strong', {}, 'MinhaDoc'),
-                elemento('span', {}, 'ADS · UNIFASIPE')),
+            elemento('div', { class: 'marca' },
+                elemento('img', {
+                    class: 'logo-curso',
+                    src: import.meta.env.BASE_URL + 'recursos/logo-ads.png',
+                    width: '60',
+                    height: '60',
+                    alt: '',
+                }),
+                elemento('div', { class: 'nome-marca' }, elemento('strong', {}, 'MinhaDoc'),
+                    elemento('span', {}, 'ADS · UNIFASIPE'))),
             elemento('nav', { class: 'navegacao-superior', 'aria-label': 'Navegação principal' }, ...links)));
 }
 

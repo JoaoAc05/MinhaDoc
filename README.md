@@ -10,3 +10,5 @@ O projeto é salvo por origem do navegador. A estrutura JSON 2 inclui as avalia�
 
 Para ativar a avaliação, siga o [guia do GitHub Pages, Turnstile e Cloudflare Worker](./api/README.md). Consulte também o [contexto do projeto](./CONTEXTO.md) e o [histórico de versões](./HISTÓRICO.MD).
 
+As páginas de leitura incluem pesquisa científica, uso responsável de IA, ferramentas e FAQ. O material para tutor externo está em `public/materiais/instrucoes-academicas.md`. A logo do curso foi fornecida pelo responsável, e a imagem de estante foi gerada com ImageGen para uso como fundo decorativo. O modelo institucional revisado ainda precisa ser disponibilizado.
+

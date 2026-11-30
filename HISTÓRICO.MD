@@ -3,3 +3,4 @@
 - **0.1.0** · 28/11/2026 às 17:10 (UTC−04:00, horário da verificação final) · **Codex** · Navegação, 23 tópicos, identificação, editores, modais e suporte a vídeos.
 - **0.2.0** · 28/11/2026 às 17:37 (UTC−04:00) · **Codex** · Salvamento local, restauração e backups JSON versionados.
 - **0.3.0** · 29/11/2026 às 12:55 (UTC−04:00) · **Codex** · API Worker, avaliação Gemini, Turnstile e feedback local. Implantação pendente.
+- **0.4 em andamento** · 30/11/2026 08:54 (UTC−04:00) · **Codex** · Quatro páginas de leitura, guia de IA, logo ADS e fundo de biblioteca.

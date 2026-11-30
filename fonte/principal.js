@@ -2,6 +2,7 @@ import { cabecalho, menuLateral } from './componentes/navegacao.js';
 import { controlesArquivos } from './componentes/arquivos-projeto.js';
 import { elemento } from './componentes/elementos.js';
 import { mostrarDocumentacao } from './paginas/documentacao.js';
+import { mostrarLeitura } from './paginas/auxiliares.js';
 import { criarAvaliador } from './componentes/avaliacao.js';
 import { criarProjeto } from './estado/projeto.js';
 import { resolverRota } from './rotas.js';
@@ -84,8 +85,7 @@ export function iniciarAplicacao(raiz, configuracao) {
         avaliador.fecharTela();
         const pagina = rota.secao
             ? mostrarDocumentacao(rota.secao, projeto, avaliador)
-            : elemento('article', {}, elemento('h1', { tabindex: '-1' }, rota.pagina.titulo),
-                elemento('p', { class: 'descricao' }, rota.pagina.descricao), rota.pagina.mostrar());
+            : mostrarLeitura(rota.pagina);
         const principal = elemento('main', { id: 'conteudo' }, pagina);
         const atalho = elemento('a', { class: 'atalho', href: '#conteudo' }, 'Ir para o conteúdo');
         atalho.addEventListener('click', (evento) => {
@@ -98,7 +98,7 @@ export function iniciarAplicacao(raiz, configuracao) {
         });
         const lateral = menuLateral(rota.secao, arquivos);
         raiz.replaceChildren(atalho, cabecalho(rota),
-            elemento('div', { class: 'estrutura' }, lateral, principal),
+            elemento('div', { class: rota.secao ? 'estrutura' : 'estrutura estrutura-leitura' }, lateral, principal),
             elemento('footer', {}, 'MinhaDoc 0.3 · Análise e Desenvolvimento de Sistemas'));
         const sumario = lateral.querySelector('nav');
         sumario.scrollTop = rolagemSumario;
