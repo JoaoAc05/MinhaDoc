@@ -42,7 +42,7 @@ Use a chave já criada no Google AI Studio para `CHAVE_API_GEMINI` e a **secret 
 
 1. Preencha `ORIGENS_PERMITIDAS` no `api/wrangler.toml` com a origem do site confirmada. Execute novamente `npx wrangler deploy --config api/wrangler.toml`.
 2. No repositório do GitHub, em **Settings → Secrets and variables → Actions → Variables → Repository variables**, crie as duas **variáveis públicas**. O job de build lê essas variáveis antes de iniciar o job associado ao ambiente `github-pages`:
-   - `VITE_API_VALIDACAO_URL` recebe o endereço HTTPS do Worker com o caminho `/validar`.
+   - `VITE_API_VALIDACAO_URL` recebe o endereço HTTPS mostrado em **Workers & Pages → minhadoc-api → Settings → Domains & Routes**, acrescido de `/validar`. Exemplo ilustrativo: `https://minhadoc-api.seu-subdominio.workers.dev/validar`. Cole somente o endereço real, incluindo `https://`, sem aspas ou barra após `validar`.
    - `VITE_TURNSTILE_SITE_KEY` recebe a **site key** do widget.
 3. Execute novamente o fluxo manual **Publicar MinhaDoc no GitHub Pages**.
 4. Abra o site, preencha um tópico com conteúdo fictício, clique em **Validar** e confirme o envio depois do Turnstile. Confira a pontuação, a revisão da escrita, o intervalo de cinco minutos, a restauração do feedback ao recarregar e a indicação de avaliação desatualizada ao editar.

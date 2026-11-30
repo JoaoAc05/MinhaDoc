@@ -5,8 +5,8 @@ export const CHAVE_INTERVALO = 'minhadoc.avaliacao.ate';
 export const INTERVALO = 300_000;
 
 export const configuracaoValidacao = {
-    endereco: import.meta.env.VITE_API_VALIDACAO_URL,
-    chaveSite: import.meta.env.VITE_TURNSTILE_SITE_KEY,
+    endereco: import.meta.env.VITE_API_VALIDACAO_URL?.trim(),
+    chaveSite: import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim(),
 };
 
 const MENSAGENS = {

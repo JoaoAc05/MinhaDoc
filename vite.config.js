@@ -2,14 +2,18 @@ import { cwd } from 'node:process';
 import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ command, mode }) => {
-    const { VITE_API_VALIDACAO_URL: endpoint, VITE_TURNSTILE_SITE_KEY: siteKey } = loadEnv(mode, cwd());
+    const ambiente = loadEnv(mode, cwd());
+    const endpoint = ambiente.VITE_API_VALIDACAO_URL?.trim() ?? '';
+    const chaveSite = ambiente.VITE_TURNSTILE_SITE_KEY?.trim() ?? '';
     let origemApi;
-    if (endpoint || siteKey) {
-        if (!endpoint || !siteKey) throw new Error('Configure a URL da API e a chave pública do Turnstile juntas.');
-        const url = new URL(endpoint);
-        if (url.protocol !== 'https:' || url.pathname !== '/validar' || url.username
-            || url.password || url.search || url.hash || !/^[\w-]+$/.test(siteKey)) {
-            throw new Error('Use um endpoint HTTPS /validar e uma chave pública válida.');
+    if (endpoint || chaveSite) {
+        const url = URL.parse(endpoint);
+        if (!endpoint.startsWith('https://') || !url || url.pathname !== '/validar'
+            || url.username || url.password || url.href !== url.origin + '/validar') {
+            throw new Error('VITE_API_VALIDACAO_URL deve conter apenas a URL HTTPS do Worker terminada em /validar.');
+        }
+        if (!/^[\w-]+$/.test(chaveSite)) {
+            throw new Error('VITE_TURNSTILE_SITE_KEY deve conter apenas a chave pública (Site Key) do Turnstile.');
         }
         origemApi = url.origin;
     }
