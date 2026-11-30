@@ -5,7 +5,7 @@ workers_dev = true
 preview_urls = false
 
 [vars]
-ORIGENS_PERMITIDAS = "https://joaoac05.github.io/MinhaDoc/"
+ORIGENS_PERMITIDAS = "https://joaoac05.github.io"
 MODELO_GEMINI = "gemini-3.1-flash-lite"
 
 [[ratelimits]]

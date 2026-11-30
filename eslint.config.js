@@ -1,7 +1,7 @@
 import globals from 'globals';
 
 export default [
-    { ignores: ['dist/'] },
+    { ignores: ['**/dist/', '**/dist-api/', '**/.wrangler/'] },
     {
         files: ['**/*.js'],
         languageOptions: { globals: globals.browser },

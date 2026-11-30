@@ -21,6 +21,8 @@ O último comando só empacota o Worker. Os testes automatizados usam respostas 
 3. Em **Actions → Publicar MinhaDoc no GitHub Pages → Run workflow**, rode o fluxo manual. Copie o endereço exibido em **Settings → Pages**. Veja [configuração da fonte de publicação](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 4. Se o endereço for, por exemplo, `https://usuario.github.io/MinhaDoc/`, o hostname do widget é `usuario.github.io` e a origem para CORS é `https://usuario.github.io`. A API terá seu próprio endereço. O caminho `/MinhaDoc/` não entra em nenhuma das duas configurações. Outros projetos sob esse mesmo hostname compartilham a origem do navegador. Use um hostname dedicado se precisar isolar origens.
 
+Se a página publicada estiver em branco e o HTML apontar para `/fonte/principal.js`, o GitHub Pages está servindo o código-fonte. O fluxo manual gera e publica `dist/`, cujo HTML aponta para `./assets/`. O botão **Run workflow** aparece na página do fluxo para quem entrou no GitHub com acesso de escrita ao repositório.
+
 ## 2. Criar o widget e o Worker
 
 1. No painel da Cloudflare, abra **Turnstile → Add widget**. Dê um nome ao widget, adicione o hostname do site e selecione **Managed**. Copie a **site key** e mantenha a **secret key** em local seguro. Consulte [como criar um widget](https://developers.cloudflare.com/turnstile/get-started/widget-management/).
@@ -39,7 +41,7 @@ Use a chave já criada no Google AI Studio para `CHAVE_API_GEMINI` e a **secret 
 ## 3. Ativar e testar
 
 1. Preencha `ORIGENS_PERMITIDAS` no `api/wrangler.toml` com a origem do site confirmada. Execute novamente `npx wrangler deploy --config api/wrangler.toml`.
-2. No GitHub, em **Settings → Secrets and variables → Actions → Variables**, crie as duas **variáveis públicas**:
+2. No repositório do GitHub, em **Settings → Secrets and variables → Actions → Variables → Repository variables**, crie as duas **variáveis públicas**. O job de build lê essas variáveis antes de iniciar o job associado ao ambiente `github-pages`:
    - `VITE_API_VALIDACAO_URL` recebe o endereço HTTPS do Worker com o caminho `/validar`.
    - `VITE_TURNSTILE_SITE_KEY` recebe a **site key** do widget.
 3. Execute novamente o fluxo manual **Publicar MinhaDoc no GitHub Pages**.
