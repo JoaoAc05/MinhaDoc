@@ -1,4 +1,5 @@
 @import './pesquisa-cientifica.css';
+@import './documentacao.css';
 
 :root {
     color-scheme: light;
@@ -107,10 +108,9 @@ h3 { font-size: 1.05rem; }
 .campo :is(input, select, textarea) { min-width: 0; font-weight: 400; }
 .aviso { border-inline-start: .23rem solid var(--verde); background: var(--verde-claro); padding: .65rem .85rem; }
 .aviso, .texto-secundario, .contador, .validacao, footer { color: var(--texto-secundario); font-size: .875rem; }
-.apoio, .validacao { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
+.validacao { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
 .bloco-validacao { display: grid; gap: .65rem; }
 .bloco-validacao > :empty, .validacao > :empty { display: none; }
-.apoio .video { flex-basis: 100%; max-width: 44rem; aspect-ratio: 16/9; border: 0; }
 .contador { margin-top: .5rem; }
 .linhas-editor { display: grid; gap: .65rem; justify-items: start; min-width: 0; }
 .lista-editor { width: 100%; list-style: none; padding: 0; display: grid; gap: .5rem; }
@@ -125,10 +125,6 @@ th, td { padding: .4rem; text-align: start; border-bottom: 1px solid var(--borda
 .tabela-leitura :is(th, td) { padding: .5rem .65rem; vertical-align: top; overflow-wrap: anywhere; }
 .tabela-leitura code { white-space: normal; }
 td input { min-width: 6rem; }
-.sequencia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
-.sequencia a { padding: .75rem; background: var(--branco); border: 1px solid var(--borda); border-radius: .5rem; overflow-wrap: anywhere; }
-.sequencia a:last-child span { color: var(--texto-secundario); }
-.sequencia span { display: block; font-size: .875rem; }
 .recursos { display: grid; gap: .35rem; margin-bottom: .5rem; }
 details + details { border-top: 1px solid var(--borda); padding-top: .75rem; }
 summary { cursor: pointer; font-weight: 650; }
@@ -149,6 +145,6 @@ footer { padding-block: 1.5rem; }
 }
 
 @media (max-width: 31rem) {
-    .grade-campos, .sequencia { grid-template-columns: minmax(0, 1fr); }
+    .grade-campos { grid-template-columns: minmax(0, 1fr); }
     .navegacao-superior a { padding-inline: .45rem; }
 }

@@ -1,6 +1,28 @@
 # MinhaDoc
 
-Guia dos Projetos Interdisciplinares de ADS da UNIFASIPE. A versão **0.4.0** reúne as seções de consulta e inclui salvamento no navegador, backups JSON e avaliação pedagógica por IA quando disponível.
+Guia dos Projetos Interdisciplinares de ADS da UNIFASIPE. A versão **0.5.0** reorganiza a Documentação com um painel de apoio ao lado do editor em telas largas e acima do conteúdo em telas estreitas.
+
+O painel mostra a orientação principal, o vídeo de apoio e o botão para abrir os detalhes.
+
+## Trocar os vídeos da Documentação
+
+Em `fonte/secoes/videos-documentacao.js`, `VIDEO_DEMONSTRACAO` define o vídeo provisório exibido quando falta uma gravação. Defina o valor como `null` para encerrar a demonstração.
+
+Para trocar uma gravação, substitua `null` em `video: { identificadorYoutube: null }` pelo ID do YouTube entre aspas. Use apenas o valor de `v=` ou o trecho após `youtu.be/` no link.
+
+| Tema | Arquivo em `fonte/secoes/` |
+| --- | --- |
+| Orientações gerais | `orientacoes-gerais.js` |
+| Resumo e Palavras-chave | `resumo.js` |
+| Introdução, Justificativa e Objetivos | `introducao.js` |
+| Revisão de literatura, Tópicos envolvidos e Comparativo | `revisao-literatura.js` |
+| Materiais e métodos e seus subtópicos | `materiais-metodos.js` |
+| Resultados e discussões | `resultados-discussao.js` |
+| Perspectivas futuras | `perspectivas-futuras.js` |
+| Considerações finais | `consideracoes-finais.js` |
+| Referências bibliográficas | `referencias-bibliograficas.js` |
+
+Durante a demonstração, subtópicos exibem o vídeo configurado no tópico principal quando disponível. Com a demonstração desativada, os subtópicos voltam a apontar para o tópico principal. Para dar um vídeo próprio a um subtópico, adicione a propriedade `video` ao arquivo dele. Na Identificação, que usa o vídeo apenas na demonstração, uma gravação própria pode ser configurada na entrada `identificacao` de `fonte/secoes/indice.js`.
 
 ## Executar localmente
 

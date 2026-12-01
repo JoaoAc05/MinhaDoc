@@ -5,3 +5,4 @@
 - **0.3.0** · 29/11/2026 às 12:55 (UTC−04:00) · **Codex** · API Worker, avaliação Gemini, Turnstile e feedback local. Implantação pendente.
 - **0.4 em andamento** · 30/11/2026 08:54 (UTC−04:00) · **Codex** · Quatro páginas de leitura, guia de IA, logo ADS e fundo de biblioteca.
 - **0.4.0** · 30/11/2026 14:01 (UTC−04:00) · **Codex** · Seções de consulta concluídas, com Pesquisa Científica, IA para aprendizagem, ferramentas e FAQ de 20 perguntas.
+- **0.5.0** · 01/12/2026 05:25 (UTC−04:00) · **Codex** · Documentação com painel de apoio, orientações revisadas e navegação entre tópicos.

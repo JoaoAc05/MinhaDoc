@@ -1,0 +1,81 @@
+.abertura-documentacao { display: grid; gap: .7rem; }
+.conteudo-documentacao, .apoio-documentacao { min-width: 0; }
+.painel.apoio-documentacao { padding: 1.1rem; align-self: start; }
+.apoio-documentacao h2 { font-family: Georgia, serif; font-size: 1.35rem; }
+.apoio-documentacao > button { justify-self: start; font-size: .9rem; }
+.material-apoio { display: grid; gap: .55rem; border-top: 1px solid var(--borda); padding-top: .8rem; }
+.material-apoio .video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; border: 0; }
+
+.paginacao {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: .5rem .65rem;
+    padding: .65rem;
+    background: #ffffff99;
+    border: 1px solid var(--borda);
+    border-radius: .75rem;
+}
+.paginacao-numeros {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .2rem;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+}
+.paginacao-passo, .paginacao-numeros a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    font-size: .875rem;
+    font-weight: 650;
+    text-decoration: none;
+    
+}
+.paginacao-anterior, .paginacao-proximo {
+    background-color: var(--branco);
+}
+.paginacao-numeros a { min-width: 2.25rem; }
+.paginacao-passo { padding: 0 .6rem; gap: .3rem; }
+.paginacao-passo > span { font-size: 1.15em; }
+.paginacao a.paginacao-passo { border-color: var(--borda); }
+.paginacao a:hover { background: var(--verde-claro); }
+.paginacao a[aria-current='page'] {
+    background: var(--verde-interacao);
+    color: var(--branco);
+}
+.paginacao-intervalo {
+    padding-inline: .12rem;
+    color: var(--texto-secundario);
+}
+.paginacao-passo[aria-disabled='true'] { color: var(--texto-secundario); }
+
+@media (min-width: 72rem) {
+    .documentacao {
+        max-width: none;
+        grid-template-columns: minmax(0, 1fr) minmax(15rem, 27%);
+        grid-template-areas: 'abertura apoio' 'conteudo apoio' 'navegacao apoio';
+    }
+
+    .abertura-documentacao { grid-area: abertura; }
+    .conteudo-documentacao { grid-area: conteudo; }
+    .apoio-documentacao { grid-area: apoio; position: sticky; top: .85rem; }
+    .documentacao .paginacao { grid-area: navegacao; }
+}
+
+@media (max-width: 40rem) {
+    .paginacao {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: 'numeros numeros' 'anterior proximo';
+    }
+    .paginacao-numeros { grid-area: numeros; }
+    .paginacao-anterior { grid-area: anterior; justify-self: start; }
+    .paginacao-proximo { grid-area: proximo; justify-self: end; }
+}

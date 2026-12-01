@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { iniciarAplicacao } from '../fonte/principal.js';
 import { resolverRota, rotaSecao } from '../fonte/rotas.js';
 import { topicos } from '../fonte/secoes/indice.js';
+import { VIDEO_DEMONSTRACAO } from '../fonte/secoes/videos-documentacao.js';
 import { contarTexto } from '../fonte/componentes/editores.js';
+import { apoioDocumentacao } from '../fonte/componentes/apoio-documentacao.js';
 import { enderecoVideo } from '../fonte/componentes/reprodutor-video.js';
 
 const ORDEM_OFICIAL = [
@@ -55,12 +57,15 @@ describe('Documentação', () => {
         expect(topicos.filter(({ tipo }) => tipo === 'tabela').map(({ identificador }) => identificador))
             .toEqual(['comparativo-tecnologias', 'requisitos-funcionais', 'requisitos-nao-funcionais']);
         expect(topicos.filter(({ tipo }) => tipo === 'orientacao')).toHaveLength(4);
-        expect(topicos.filter(({ video }) => video)).toHaveLength(8);
         for (const secao of topicos) {
             mudarPara(secao.identificador);
             expect(principal().querySelectorAll('article')).toHaveLength(1);
             expect(principal().querySelector('dialog p').textContent).toBe(secao.orientacao);
-            expect(principal().querySelector('iframe')).toBeNull();
+            expect(principal().querySelector('.apoio-documentacao > .orientacao-principal').textContent)
+                .toBe(secao.orientacao);
+            expect(principal().querySelector('.apoio-documentacao iframe').src)
+                .toBe('https://www.youtube-nocookie.com/embed/' + VIDEO_DEMONSTRACAO);
+            expect(principal().querySelectorAll('iframe')).toHaveLength(1);
             if (secao.tipo === 'orientacao') {
                 expect(principal().querySelector('textarea, input, table, button:disabled')).toBeNull();
             }
@@ -70,6 +75,43 @@ describe('Documentação', () => {
         }
     });
 
+    it('mostra os destinos, aplica o vídeo de demonstração e dá prioridade ao vídeo próprio', () => {
+        expect(principal().querySelector('.paginacao-anterior[aria-disabled="true"]')).not.toBeNull();
+        expect(principal().querySelector('.paginacao-proximo').hash).toBe(rotaSecao('orientacoes-gerais'));
+        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('1');
+        expect(principal().querySelector('.paginacao-numeros').textContent).toBe('123…2425');
+        mudarPara('resumo');
+        expect([...principal().querySelectorAll('.paginacao-numeros li')].map((item) => item.textContent))
+            .toEqual(['2', '3', '4', '…', '24', '25']);
+        expect(principal().querySelector('.paginacao-numeros a[title="Palavras-chave"]').hash)
+            .toBe(rotaSecao('palavras-chave'));
+        expect(principal().querySelector('.material-apoio iframe')).not.toBeNull();
+        mudarPara('justificativa');
+        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('6');
+        expect([...principal().querySelectorAll('.paginacao-numeros li')].map((item) => item.textContent))
+            .toEqual(['5', '6', '7', '…', '24', '25']);
+        expect(principal().querySelector('.material-apoio').textContent).toContain('Vídeo de demonstração');
+        const justificativa = topicos.find(({ identificador }) => identificador === 'justificativa');
+        const semDemonstracao = apoioDocumentacao(justificativa, null);
+        expect(semDemonstracao.querySelector('.material-apoio a').hash).toBe(rotaSecao('introducao'));
+        expect(semDemonstracao.querySelector('iframe')).toBeNull();
+        mudarPara('referencias-bibliograficas');
+        expect(principal().querySelector('.paginacao-proximo[aria-disabled="true"]')).not.toBeNull();
+        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('25');
+        expect(principal().querySelector('.paginacao-numeros').textContent).toBe('2122232425');
+        mudarPara('consideracoes-finais');
+        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('24');
+        expect(principal().querySelector('.paginacao-numeros a[aria-label^="Página 23"]').hash)
+            .toBe(rotaSecao('perspectivas-futuras'));
+
+        const resumo = topicos.find(({ identificador }) => identificador === 'resumo');
+        const painel = apoioDocumentacao({ ...resumo, video: { identificadorYoutube: 'abc-ABC_012' } });
+        expect(painel.querySelector('.material-apoio iframe').src)
+            .toBe('https://www.youtube-nocookie.com/embed/abc-ABC_012');
+        expect(painel.querySelector('dialog iframe')).toBeNull();
+        expect(painel.textContent).not.toContain('Vídeo de demonstração');
+    });
+
     it('restaura texto da sessão, atualiza a contagem e mantém conteúdo como dado', () => {
         mudarPara('objetivos');
         const texto = '<script>window.alert(1)</script> Estoque';
@@ -77,7 +119,7 @@ describe('Documentação', () => {
         expect(principal().querySelector('.contador').textContent).toContain('2 palavras');
         expect(principal().querySelector('script')).toBeNull();
         expect(principal().querySelector('.validacao button').disabled).toBe(true);
-        expect(principal().querySelector('.sequencia a:last-child').hash).toBe(rotaSecao('objetivo-geral'));
+        expect(principal().querySelector('.paginacao-proximo').hash).toBe(rotaSecao('objetivo-geral'));
         mudarPara('requisitos');
         expect(principal().querySelector('textarea').value).toBe('');
         mudarPara('objetivos');

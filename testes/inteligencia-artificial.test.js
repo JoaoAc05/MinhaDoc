@@ -12,8 +12,8 @@ it('abre as cinco páginas informativas com menu e foco, sem carregar integraç�
     const paginas = [
         ['', 'Visão geral', 'Aprenda com a IA'],
         ['/aprendizagem', 'IA como apoio à aprendizagem', 'StockManager'],
-        ['/prompts', 'Como elaborar bons prompts', 'Pergunta direcionada à aprendizagem'],
         ['/limitacoes-cuidados', 'Limitações e cuidados', 'conforme os critérios acadêmicos aplicáveis'],
+        ['/prompts', 'Como elaborar bons prompts', 'Pergunta direcionada à aprendizagem'],
         ['/documentacao', 'IA na documentação', 'O aluno aprimora.'],
     ];
     try {

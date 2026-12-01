@@ -6,9 +6,11 @@ export function modalInformativo(secao) {
         : [];
     const fechar = botao('Fechar', () => janela.close(), { autofocus: '' });
     const janela = elemento('dialog', { 'aria-labelledby': 'titulo-modal' },
-        elemento('h2', { id: 'titulo-modal' }, 'Orientações de escrita'),
-        elemento('p', {}, secao.orientacao), ...exemplo, fechar);
-    const abrir = botao('Ver orientações', () => janela.showModal());
+        elemento('h2', { id: 'titulo-modal' }, 'Orientações da seção'),
+        elemento('p', {}, secao.orientacao),
+        ...(secao.orientacoesComplementares ?? []).map((texto) => elemento('p', {}, texto)),
+        ...exemplo, fechar);
+    const abrir = botao('Ver orientações completas', () => janela.showModal());
     janela.addEventListener('close', () => abrir.focus());
     return { abrir, janela };
 }

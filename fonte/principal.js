@@ -104,7 +104,7 @@ export function iniciarAplicacao(raiz, configuracao) {
             : rota.secao ? 'estrutura' : 'estrutura estrutura-leitura';
         raiz.replaceChildren(atalho, cabecalho(rota),
             elemento('div', { class: estrutura }, lateral, principal),
-            elemento('footer', {}, 'MinhaDoc 0.4 · Análise e Desenvolvimento de Sistemas'));
+            elemento('footer', {}, 'MinhaDoc 0.5 · Análise e Desenvolvimento de Sistemas'));
         const sumario = lateral.querySelector('nav');
         sumario.scrollTop = rolagemSumario;
         const ativo = sumario.querySelector('[aria-current]');
@@ -114,7 +114,8 @@ export function iniciarAplicacao(raiz, configuracao) {
         if (ativo && ativo.getBoundingClientRect().top < sumario.getBoundingClientRect().top) {
             sumario.scrollTop -= sumario.getBoundingClientRect().top - ativo.getBoundingClientRect().top;
         }
-        document.title = pagina.querySelector('h1').textContent + ' · MinhaDoc';
+        //document.title = pagina.querySelector('h1').textContent + ' · MinhaDoc';
+        
         if (moverFoco) {
             window.scrollTo(0, 0);
             principal.querySelector('h1').focus();

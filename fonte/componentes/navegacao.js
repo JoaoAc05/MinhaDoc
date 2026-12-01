@@ -52,13 +52,43 @@ export function menuLateral(ativa, arquivos) {
     return painelLateral('Sumário do projeto', lista, arquivos);
 }
 
-export function navegacaoSequencial(secao) {
-    const indice = secoes.indexOf(secao);
-    const anterior = secoes[indice - 1];
-    const proxima = secoes[indice + 1];
-    const navegar = (rotulo, destino) => elemento('a', { href: rotaSecao(destino.identificador) },
-        elemento('span', {}, rotulo), tituloCompleto(destino));
-    return elemento('nav', { class: 'sequencia', 'aria-label': 'Seções vizinhas' },
-        ...(anterior ? [navegar('Anterior', anterior)] : []),
-        ...(proxima ? [navegar('Próxima', proxima)] : []));
+function indicesPaginacao(atual, total) {
+    if (total <= 5) return Array.from({ length: total }, (_, indice) => indice);
+    const fim = total - 2;
+    const centro = Math.min(Math.max(atual, 1), fim - 2);
+    const indices = [centro - 1, centro, centro + 1, fim, total - 1];
+    return indices.flatMap((indice, posicao) =>
+        posicao > 0 && indice - indices[posicao - 1] > 1 ? [null, indice] : [indice]);
+}
+
+function passoPaginacao(rotulo, destino, classe, seta) {
+    const icone = elemento('span', { 'aria-hidden': 'true' }, seta);
+    const conteudo = classe === 'paginacao-anterior' ? [icone, rotulo] : [rotulo, icone];
+    const atributos = { class: 'paginacao-passo ' + classe };
+    return destino
+        ? elemento('a', { ...atributos, href: rotaSecao(destino.identificador),
+            'aria-label': rotulo + ' · ' + tituloCompleto(destino) }, ...conteudo)
+        : elemento('span', { ...atributos, 'aria-disabled': 'true' }, ...conteudo);
+}
+
+function itemPaginacao(indice, atual) {
+    if (indice === null) return elemento('li', { class: 'paginacao-intervalo', 'aria-hidden': 'true' }, '…');
+    const destino = secoes[indice];
+    const numero = String(indice + 1);
+    const titulo = tituloCompleto(destino);
+    return elemento('li', {}, elemento('a', {
+        href: rotaSecao(destino.identificador),
+        'aria-label': 'Página ' + numero + ' · ' + titulo,
+        title: titulo,
+        ...(indice === atual ? { 'aria-current': 'page' } : {}),
+    }, numero));
+}
+
+export function paginacaoDocumentacao(secao) {
+    const atual = secoes.indexOf(secao);
+    const indices = indicesPaginacao(atual, secoes.length);
+    return elemento('nav', { class: 'paginacao', 'aria-label': 'Paginação da documentação' },
+        passoPaginacao('Anterior', secoes[atual - 1], 'paginacao-anterior', '🠘'),
+        elemento('ul', { class: 'paginacao-numeros' }, ...indices.map((indice) => itemPaginacao(indice, atual))),
+        passoPaginacao('Próximo', secoes[atual + 1], 'paginacao-proximo', '➞'));
 }
