@@ -1,4 +1,5 @@
-import { cabecalho, menuLateral } from './componentes/navegacao.js';
+import { cabecalho, menuLateral, painelLateral } from './componentes/navegacao.js';
+import { listaNavegacao } from './componentes/navegacao-local.js';
 import { controlesArquivos } from './componentes/arquivos-projeto.js';
 import { elemento } from './componentes/elementos.js';
 import { mostrarDocumentacao } from './paginas/documentacao.js';
@@ -20,13 +21,14 @@ export function iniciarAplicacao(raiz, configuracao) {
 
     function informar(texto) {
         mensagem = texto;
-        raiz.querySelector('.mensagem-arquivos').textContent = texto;
+        const aviso = raiz.querySelector('.mensagem-arquivos');
+        if (aviso) aviso.textContent = texto;
     }
 
     function mostrarEstado(estado) {
         const aviso = raiz.querySelector('.estado-armazenamento');
         const texto = MENSAGENS[estado];
-        if (aviso.textContent !== texto) aviso.textContent = texto;
+        if (aviso && aviso.textContent !== texto) aviso.textContent = texto;
     }
 
     function gravarProjeto() {
@@ -67,7 +69,7 @@ export function iniciarAplicacao(raiz, configuracao) {
         avaliador.reiniciar();
         mensagem = 'Projeto importado e salvo neste navegador.';
         exibir();
-        raiz.querySelector('.acoes-arquivos button').focus();
+        raiz.querySelector('.acoes-arquivos button')?.focus();
     }
 
     function exportar() {
@@ -93,13 +95,16 @@ export function iniciarAplicacao(raiz, configuracao) {
             principal.querySelector('h1').focus();
         });
 
-        const arquivos = controlesArquivos({
-            importar, exportar, mensagem, estado: MENSAGENS[armazenamento.obterEstado()],
-        });
-        const lateral = menuLateral(rota.secao, arquivos);
+        const lateral = rota.grupo
+            ? painelLateral(rota.grupo.titulo, listaNavegacao(rota.grupo.paginas, rota.grupo.rota, rota.pagina))
+            : menuLateral(rota.secao, controlesArquivos({
+                importar, exportar, mensagem, estado: MENSAGENS[armazenamento.obterEstado()],
+            }));
+        const estrutura = rota.grupo ? 'estrutura estrutura-guia'
+            : rota.secao ? 'estrutura' : 'estrutura estrutura-leitura';
         raiz.replaceChildren(atalho, cabecalho(rota),
-            elemento('div', { class: rota.secao ? 'estrutura' : 'estrutura estrutura-leitura' }, lateral, principal),
-            elemento('footer', {}, 'MinhaDoc 0.3 · Análise e Desenvolvimento de Sistemas'));
+            elemento('div', { class: estrutura }, lateral, principal),
+            elemento('footer', {}, 'MinhaDoc 0.4 · Análise e Desenvolvimento de Sistemas'));
         const sumario = lateral.querySelector('nav');
         sumario.scrollTop = rolagemSumario;
         const ativo = sumario.querySelector('[aria-current]');

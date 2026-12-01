@@ -1,6 +1,6 @@
 # MinhaDoc
 
-Guia dos Projetos Interdisciplinares de ADS da UNIFASIPE. A versão **0.3.0** inclui salvamento no navegador, backups JSON e avaliação pedagógica por IA quando configurada.
+Guia dos Projetos Interdisciplinares de ADS da UNIFASIPE. A versão **0.4.0** reúne as seções de consulta e inclui salvamento no navegador, backups JSON e avaliação pedagógica por IA quando disponível.
 
 ## Executar localmente
 

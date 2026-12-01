@@ -2,8 +2,8 @@ import { elemento, linkExterno } from '../componentes/elementos.js';
 
 export const fontesPesquisa = {
     'Google Acadêmico': 'https://scholar.google.com.br/',
-    SciELO: 'https://scielo.br/',
-    'Portal CAPES': 'https://periodicos.capes.gov.br/',
+    SciELO: 'https://www.scielo.br/',
+    'Portal CAPES': 'https://www.periodicos.capes.gov.br/',
 };
 
 export const ferramentas = {
@@ -15,7 +15,9 @@ export const ferramentas = {
     Zotero: 'https://zotero.org/',
     Whimsical: 'https://whimsical.com/',
     Lucidchart: 'https://lucid.app/lucidchart',
-    Mermaid: 'https://mermaid.live/',
+    Mermaid: 'https://mermaid.live/',    
+    Paint: 'https://paint.js.org/',
+    Miro: 'https://miro.com/',
 };
 
 export function listaLinks(nomes, catalogo) {

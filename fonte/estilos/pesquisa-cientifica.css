@@ -1,0 +1,9 @@
+.modelo-referencia {
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: .45rem;
+    padding: .75rem 1rem;
+}
+.modelo-referencia h3 { margin-bottom: .35rem; }
+.leitura .links-pesquisa .sumario { padding: 0; }
+.links-pesquisa .sumario a { text-decoration: underline; }

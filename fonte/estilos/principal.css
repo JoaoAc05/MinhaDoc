@@ -1,3 +1,5 @@
+@import './pesquisa-cientifica.css';
+
 :root {
     color-scheme: light;
     --verde: #029047;
@@ -61,7 +63,7 @@ legend { padding: 0; margin-bottom: .5rem; font-weight: 650; }
 .navegacao-superior a, .sumario a { text-decoration: none; border-radius: .35rem; }
 .navegacao-superior a { padding: .55rem .7rem; font-size: .875rem; font-weight: 650; }
 .navegacao-superior a:hover, .sumario a:hover, a[aria-current] { background: var(--verde-claro); }
-.estrutura { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 4rem); padding-block: 1.75rem; }
+.estrutura { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); gap: clamp(1.25rem, 1vw, 1rem); padding-block: 1.75rem; }
 .estrutura-leitura { display: block; }
 .estrutura-leitura .lateral { display: none; }
 .leitura { margin-inline: auto; max-width: 64rem; }
@@ -69,6 +71,7 @@ legend { padding: 0; margin-bottom: .5rem; font-weight: 650; }
 .leitura h1, .leitura h2 { font-family: Georgia, serif; }
 .leitura h2 { font-size: 1.45rem; }
 .secao-leitura { min-width: 0; }
+.secao-leitura .video { width: 100%; max-width: 44rem; aspect-ratio: 16/9; border: 0; }
 .secao-leitura ol, .secao-leitura ul { margin: 0; padding-inline-start: 1.4rem; }
 .secao-leitura li + li { margin-top: .55rem; }
 .secao-leitura blockquote { border-inline-start: .2rem solid var(--verde); margin: 0; padding: .55rem 1rem; background: var(--verde-claro); }
@@ -116,6 +119,11 @@ h3 { font-size: 1.05rem; }
 .rolagem-tabela { width: 100%; max-width: 100%; overflow: auto; padding: .3rem; }
 table { width: 100%; min-width: 23rem; border-collapse: collapse; }
 th, td { padding: .4rem; text-align: start; border-bottom: 1px solid var(--borda); }
+.tabela-leitura { min-width: 0; font-size: .9rem; }
+.tabela-leitura thead { background: var(--verde-claro); }
+.tabela-leitura tbody th { font-weight: 600; }
+.tabela-leitura :is(th, td) { padding: .5rem .65rem; vertical-align: top; overflow-wrap: anywhere; }
+.tabela-leitura code { white-space: normal; }
 td input { min-width: 6rem; }
 .sequencia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
 .sequencia a { padding: .75rem; background: var(--branco); border: 1px solid var(--borda); border-radius: .5rem; overflow-wrap: anywhere; }
@@ -125,6 +133,8 @@ td input { min-width: 6rem; }
 details + details { border-top: 1px solid var(--borda); padding-top: .75rem; }
 summary { cursor: pointer; font-weight: 650; }
 details p { margin-top: .5rem; }
+.secao-leitura > details { min-width: 0; }
+.resposta-faq > :is(ul, .rolagem-tabela) { margin-top: .65rem; }
 dialog { max-width: min(34rem, calc(100% - 2rem)); padding: 1.5rem; border: 1px solid var(--borda); border-radius: .75rem; color: var(--verde-escuro); }
 dialog::backdrop { background: rgb(0 0 0 / 52%); }
 dialog > * + * { margin-top: .75rem; }
@@ -134,6 +144,8 @@ footer { padding-block: 1.5rem; }
     .estrutura { grid-template-columns: minmax(0, 1fr); }
     .lateral { position: static; }
     .lateral nav { max-height: 12rem; }
+    .estrutura-guia .lateral nav { max-height: none; }
+    .tabela-leitura { min-width: 23rem; }
 }
 
 @media (max-width: 31rem) {

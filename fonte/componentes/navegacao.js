@@ -2,19 +2,16 @@ import { secoes } from '../secoes/indice.js';
 import { paginas } from '../paginas/auxiliares.js';
 import { rotaSecao } from '../rotas.js';
 import { elemento } from './elementos.js';
+import { linkAtual } from './navegacao-local.js';
 
 export function tituloCompleto({ numero, titulo }) {
     return numero ? numero + ' ' + titulo : titulo;
 }
 
-function linkAtual(texto, href, ativo) {
-    return elemento('a', { href, ...(ativo ? { 'aria-current': 'page' } : {}) }, texto);
-}
-
 export function cabecalho(rota) {
     const links = [
         linkAtual('Documentação', rotaSecao('identificacao'), Boolean(rota.secao)),
-        ...paginas.map(({ id, titulo }) => linkAtual(titulo, '#/' + id, rota.pagina?.id === id)),
+        ...paginas.map(({ id, titulo }) => linkAtual(titulo, '#/' + id, (rota.grupo ?? rota.pagina)?.id === id)),
     ];
     return elemento('header', { class: 'cabecalho' },
         elemento('div', { class: 'barra' },
@@ -29,6 +26,11 @@ export function cabecalho(rota) {
                 elemento('div', { class: 'nome-marca' }, elemento('strong', {}, 'MinhaDoc'),
                     elemento('span', {}, 'ADS · UNIFASIPE'))),
             elemento('nav', { class: 'navegacao-superior', 'aria-label': 'Navegação principal' }, ...links)));
+}
+
+export function painelLateral(titulo, lista, ...complementos) {
+    return elemento('aside', { class: 'lateral' },
+        elemento('nav', { 'aria-label': titulo }, elemento('h2', {}, titulo), lista), ...complementos);
 }
 
 export function menuLateral(ativa, arquivos) {
@@ -47,10 +49,7 @@ export function menuLateral(ativa, arquivos) {
         }
     }
 
-    return elemento('aside', { class: 'lateral' },
-        elemento('nav', { 'aria-label': 'Sumário do projeto' },
-            elemento('h2', {}, 'Sumário do projeto'), lista),
-        arquivos);
+    return painelLateral('Sumário do projeto', lista, arquivos);
 }
 
 export function navegacaoSequencial(secao) {

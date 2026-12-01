@@ -4,18 +4,17 @@ import { paragrafo, secaoLeitura } from './conteudo-leitura.js';
 
 const grupos = [
     ['Diagramas de sistema', [
+        ['Lucidchart', 'Crie diagramas e revise a representação dos processos.'],
+        ['Whimsical', 'Organize ideias e esboce fluxos com a equipe.'],        
         ['Draw.io', 'Desenhe fluxogramas, casos de uso e diagramas de arquitetura.'],
-        ['PlantUML', 'Descreva diagramas UML em texto para versioná-los com o projeto.'],
-        ['Mermaid', 'Documente fluxos e relações com diagramas escritos em texto.'],
     ]],
     ['Modelagem de dados', [
-        ['brModelo Web', 'Modele entidades, atributos e relacionamentos em um DER.'],
         ['dbdiagram.io', 'Explore tabelas e relacionamentos a partir da descrição do esquema.'],
+        ['Miro', 'Modele suas tabelas e diagramas com a equipe.'],
     ]],
     ['Protótipos e colaboração visual', [
         ['Figma', 'Esboce telas e simule os principais fluxos da interface.'],
-        ['Whimsical', 'Organize ideias e esboce fluxos com a equipe.'],
-        ['Lucidchart', 'Crie diagramas e revise a representação dos processos.'],
+        ['Paint', 'Esboce telas e faça wireframes.'],
     ]],
     ['Organização de referências', [
         ['Zotero', 'Guarde e organize os dados das fontes consultadas. Confira os metadados antes de citar.'],

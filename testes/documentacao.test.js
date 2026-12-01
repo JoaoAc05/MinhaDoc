@@ -117,13 +117,37 @@ describe('Documentação', () => {
         expect(principal().querySelector('fieldset input').value).toBe('Ana');
     });
 
-    it('limita links de pesquisa às três fontes e oferece portabilidade na navegação', () => {
+    it('organiza pesquisa em cinco páginas, com rotas diretas e links seguros', () => {
+        const buscar = vi.spyOn(window, 'fetch');
+        const rotas = ['visao-geral', 'onde-pesquisar', 'planejamento', 'citacoes-referencias', 'integridade-academica']
+            .map((id) => '#/pesquisa-cientifica/' + id);
+        const titulos = ['Visão geral', 'Onde pesquisar', 'Planejando sua pesquisa',
+            'Citações e referências bibliográficas', 'Integridade acadêmica'];
         mudarFragmento('#/pesquisa-cientifica');
-        expect([...principal().querySelectorAll('a')].map(({ href }) => href)).toEqual([
-            'https://scholar.google.com.br/', 'https://scielo.br/', 'https://periodicos.capes.gov.br/',
+        expect(principal().querySelector('h1').textContent).toBe(titulos[0]);
+        expect([...document.querySelectorAll('.lateral a')].map(({ hash }) => hash)).toEqual(rotas);
+        for (const [indice, rota] of rotas.entries()) {
+            mudarFragmento(rota);
+            expect(principal().querySelectorAll('article')).toHaveLength(1);
+            expect(principal().querySelector('h1').textContent).toBe(titulos[indice]);
+            expect(document.querySelector('.lateral a[aria-current="page"]').hash).toBe(rota);
+            expect(document.activeElement).toBe(principal().querySelector('h1'));
+            expect(principal().querySelector('iframe, input, textarea, button')).toBeNull();
+        }
+        expect(principal().querySelector('a').hash).toBe('#/inteligencia-artificial');
+        mudarFragmento(rotas[1]);
+        const externos = [...principal().querySelectorAll('a')];
+        expect(externos.map(({ href }) => href)).toEqual([
+            'https://scholar.google.com.br/', 'https://www.scielo.br/', 'https://www.periodicos.capes.gov.br/',
         ]);
+        expect(externos.every((link) => link.target === '_blank'
+            && link.relList.contains('noopener') && link.relList.contains('noreferrer'))).toBe(true);
+        expect(buscar).not.toHaveBeenCalled();
+    });
+
+    it('mantém as demais páginas auxiliares e os controles de portabilidade na documentação', () => {
         expect(document.querySelectorAll('.portabilidade button:not(:disabled)')).toHaveLength(2);
-        for (const id of ['inteligencia-artificial', 'ferramentas', 'perguntas-frequentes']) {
+        for (const id of ['ferramentas', 'perguntas-frequentes']) {
             mudarFragmento('#/' + id);
             expect(principal().querySelector('h1').textContent).toBe(resolverRota('#/' + id).pagina.titulo);
         }
