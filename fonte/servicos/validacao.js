@@ -13,6 +13,10 @@ const MENSAGENS = {
     'cota-gemini': 'A cota gratuita do Gemini foi atingida. Tente novamente mais tarde.',
     'limite-api': 'A API está recebendo muitas solicitações. Tente novamente em instantes.',
     'token-invalido': 'A verificação expirou ou falhou. Abra a validação novamente.',
+    'nao-configurado': 'A avaliação por IA ainda não foi configurada. Avise o responsável pelo MinhaDoc.',
+    'verificacao-nao-configurada': 'A verificação de segurança precisa de configuração. Avise o responsável pelo MinhaDoc.',
+    'verificacao-indisponivel': 'A verificação de segurança está indisponível. Tente novamente mais tarde.',
+    'provedor-indisponivel': 'O Gemini está indisponível para avaliar o texto. Tente novamente mais tarde.',
     'conteudo-extenso': 'O conteúdo é extenso demais para uma avaliação. Limite a solicitação a 24.000 unidades de texto.',
     'resposta-invalida': 'A resposta do Gemini não pôde ser utilizada.',
 };

@@ -50,6 +50,20 @@ Use a chave já criada no Google AI Studio para `CHAVE_API_GEMINI` e a **secret 
 
 Para suspender os envios imediatamente, esvazie `ORIGENS_PERMITIDAS` e publique o Worker novamente. Remova as duas variáveis públicas e refaça o build do site para desabilitar o botão.
 
+## Diagnosticar falhas de avaliação
+
+Na aba **Rede** das ferramentas do navegador, abra a resposta da requisição POST para `/validar` e confira apenas o status HTTP e o campo `codigo`.
+
+| Código | O que verificar |
+| --- | --- |
+| `nao-configurado` | Confira se o Worker publicado tem os dois segredos, o modelo e os bindings de limite definidos no `wrangler.toml`. |
+| `verificacao-nao-configurada` | Cadastre novamente `CHAVE_SECRETA_TURNSTILE` com a **secret key** do mesmo widget da site key usada no GitHub. |
+| `verificacao-indisponivel` | Repita o teste. Se persistir, confira o status do Turnstile e os eventos do Worker. |
+| `token-invalido` | Refazer o desafio. Se persistir, confira se o widget autoriza `joaoac05.github.io` e se a site key corresponde ao widget. |
+| `provedor-indisponivel` | Verifique a chave, o acesso ao modelo e a disponibilidade no Google AI Studio. |
+
+Após corrigir a configuração, valide um texto fictício no site publicado e confira se o feedback aparece. Compartilhe somente o status e o código da resposta ao reportar uma falha.
+
 ## Limites desta entrega
 
 - Há dois limites iniciais aproximados por localidade Cloudflare, de 30 verificações e 6 consultas Gemini por minuto. O intervalo de cinco minutos no navegador é separado do projeto e independe de importação. Onde disponível, o navegador usa Web Locks para evitar chamadas simultâneas entre abas.

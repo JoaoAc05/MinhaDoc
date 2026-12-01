@@ -84,6 +84,19 @@ describe('Worker de avaliação', () => {
         expect(requisitar).toHaveBeenCalledTimes(1);
     });
 
+    it.each([
+        ['invalid-input-secret', 'verificacao-nao-configurada'],
+        ['missing-input-secret', 'verificacao-nao-configurada'],
+        ['internal-error', 'verificacao-indisponivel'],
+    ])('distingue falhas do Turnstile (%s) sem chamar o Gemini', async (erroTurnstile, codigo) => {
+        const { enviar, requisitar } = contexto();
+        requisitar.mockResolvedValueOnce(Response.json({ success: false, 'error-codes': [erroTurnstile] }));
+        const resposta = await enviar();
+        expect(resposta.status).toBe(503);
+        expect(await resposta.json()).toEqual({ codigo, consumida: false });
+        expect(requisitar).toHaveBeenCalledOnce();
+    });
+
     it('impede envio ao Gemini quando falta configuração ou o limite foi atingido', async () => {
         const { enviar, ambiente, requisitar } = contexto();
         ambiente.LIMITE_VALIDACAO.limit.mockResolvedValueOnce({ success: false });

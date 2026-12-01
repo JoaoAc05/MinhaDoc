@@ -45,8 +45,12 @@ export async function verificarTurnstile(token, hostname, ambiente, requisitar) 
     }
     const dados = await lerJsonLimitado(resposta, 8192, indisponivel, indisponivel);
     const codigos = dados?.['error-codes'];
-    if (Array.isArray(codigos) && codigos.some((codigo) =>
-        ['invalid-input-secret', 'missing-input-secret', 'internal-error'].includes(codigo))) throw indisponivel;
+    if (Array.isArray(codigos)) {
+        if (codigos.includes('invalid-input-secret') || codigos.includes('missing-input-secret')) {
+            throw new FalhaHttp(503, 'verificacao-nao-configurada');
+        }
+        if (codigos.includes('internal-error')) throw indisponivel;
+    }
     if (dados?.success !== true || dados.hostname !== hostname || dados.action !== ACAO_TURNSTILE) {
         throw new FalhaHttp(403, 'token-invalido');
     }
