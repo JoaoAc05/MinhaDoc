@@ -36,7 +36,7 @@ export function dialogoValidacao(chaveSite, enviar, {
     let widget;
     let api;
     const recipiente = elemento('div');
-    const aviso = elemento('p', { role: 'status' });
+    const aviso = elemento('p', { class: 'aviso-dialogo', role: 'status' });
     const confirmar = botao(rotulo, () => {
         const verificado = token;
         limpar();

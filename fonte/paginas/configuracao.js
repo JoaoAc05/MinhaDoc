@@ -1,26 +1,27 @@
-import { chaveGeminiValida } from '../../compartilhado/contrato.js';
+import { chaveGeminiValida, LIMITE_CHAVE_GEMINI } from '../../compartilhado/contrato.js';
 import { controlesArquivos } from '../componentes/arquivos-projeto.js';
 import { botao, elemento, linkExterno } from '../componentes/elementos.js';
 import { dialogoValidacao } from '../componentes/turnstile.js';
 import { testarConexao } from '../servicos/validacao.js';
 
-export function mostrarConfiguracao({ obterChave, definirChave, configuracao, arquivos, limpar, ultimoBackup }) {
-    const campo = elemento('input', { id: 'chave-gemini', type: 'password', maxlength: '256',
+export function mostrarConfiguracao({ obterChave, definirChave, configuracao, arquivos, limpar, ultimoBackup, informar }) {
+    const campo = elemento('input', { id: 'chave-gemini', type: 'password', maxlength: String(LIMITE_CHAVE_GEMINI),
         autocomplete: 'off', placeholder: 'Cole sua chave Gemini' });
     const estado = elemento('p', { role: 'status' });
-    const aviso = elemento('p', { role: 'status' });
     const { endereco, chaveSite } = configuracao;
     let testando = false;
     const dialogo = dialogoValidacao(chaveSite, async (token) => {
         const chave = obterChave();
         if (!chave) return;
         testando = true;
-        aviso.textContent = 'Testando conexão…';
+        informar('Testando conexão…');
         atualizar();
         try {
-            aviso.textContent = await testarConexao(endereco, chave, token);
+            const { erro } = await testarConexao(endereco, chave, token);
+            if (erro) informar(erro, 'erro');
+            else informar('Conexão com o Gemini confirmada.', 'sucesso');
         } catch {
-            aviso.textContent = 'Não foi possível testar a conexão. Tente novamente mais tarde.';
+            informar('Não foi possível testar a conexão. Tente novamente mais tarde.', 'erro');
         } finally {
             testando = false;
             atualizar();
@@ -30,19 +31,19 @@ export function mostrarConfiguracao({ obterChave, definirChave, configuracao, ar
     const salvar = botao('Usar minha chave', () => {
         const chave = campo.value.trim();
         if (!chaveGeminiValida(chave)) {
-            aviso.textContent = 'Cole uma chave Gemini válida.';
+            informar('Cole somente o valor da chave gerada no Google AI Studio.', 'erro');
             campo.focus();
             return;
         }
         definirChave(chave);
         campo.value = '';
-        aviso.textContent = 'Chave cadastrada nesta sessão.';
+        informar('Chave cadastrada nesta sessão. Use o teste de conexão para verificar o acesso ao Gemini.', 'sucesso');
         atualizar();
     });
     const remover = botao('Remover chave', () => {
         definirChave('');
         campo.value = '';
-        aviso.textContent = 'Chave removida.';
+        informar('Chave removida.', 'sucesso');
         atualizar();
     });
     const testar = botao('Testar conexão com o Gemini', dialogo.abrir);
@@ -66,7 +67,7 @@ export function mostrarConfiguracao({ obterChave, definirChave, configuracao, ar
             elemento('h2', {}, 'Chave do Gemini'),
             elemento('p', {}, 'A chave fica em memória até recarregar ou fechar a página. Com chave própria, o intervalo de cinco minutos não se aplica. A cota e a cobrança seguem o seu projeto no Google.'),
             elemento('label', { for: campo.id }, 'Minha chave do Gemini'), campo,
-            estado, elemento('div', { class: 'validacao' }, salvar, remover, testar), aviso, dialogo.janela,
+            estado, elemento('div', { class: 'validacao' }, salvar, remover, testar), dialogo.janela,
             elemento('p', {}, 'Abra o ', linkExterno('Google AI Studio', 'https://aistudio.google.com/apikey'),
                 ', selecione ou crie um projeto, gere uma chave da API e cole-a no campo acima.')),
         elemento('section', { class: 'grupo-configuracao' },

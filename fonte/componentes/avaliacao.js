@@ -14,10 +14,10 @@ function formatarTempo(segundos) {
     return Math.floor(segundos / 60) + ':' + String(segundos % 60).padStart(2, '0');
 }
 
-export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = configuracaoValidacao, obterChave = () => '') {
+export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = configuracaoValidacao,
+    obterChave = () => '', informar = () => {}) {
     const configurado = Boolean(endereco && chaveSite);
     const intervalo = criarIntervalo();
-    const mensagens = new Map();
     let tela;
     let pendente;
     let encerrado = false;
@@ -26,7 +26,6 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
     async function solicitar(projeto, consulta, token, chave) {
         if (encerrado || pendente || obterProjeto() !== projeto) return;
         pendente = { projeto, id: consulta.identificadorSecao };
-        mensagens.delete(consulta.identificadorSecao);
         tela?.exibir();
 
         async function executar(trava) {
@@ -36,7 +35,7 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
             const { avaliacao, erro, liberarIntervalo } = await solicitarAvaliacao(endereco, consulta, token, chave);
             if (liberarIntervalo && reserva !== undefined) intervalo.liberar(reserva);
             if (encerrado || obterProjeto() !== projeto) return;
-            if (erro) mensagens.set(consulta.identificadorSecao, erro);
+            if (erro) informar(erro, 'erro');
             if (avaliacao) {
                 projeto.validacoes[consulta.identificadorSecao] = avaliacao;
                 salvar();
@@ -47,7 +46,9 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
             if (navigator.locks) await navigator.locks.request('minhadoc.avaliacao', { ifAvailable: true }, executar);
             else await executar(true);
         } catch {
-            mensagens.set(consulta.identificadorSecao, 'Não foi possível concluir a avaliação. Seu texto e o feedback anterior foram preservados.');
+            if (!encerrado && obterProjeto() === projeto) {
+                informar('Não foi possível concluir a avaliação. Seu texto e o feedback anterior foram preservados.', 'erro');
+            }
         } finally {
             pendente = undefined;
             tela?.atualizar();
@@ -64,7 +65,6 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
         const projeto = obterProjeto();
         const id = secao.identificador;
         const estado = elemento('p', { class: 'estado-secao texto-secundario', role: 'status' });
-        const aviso = elemento('p', { class: 'texto-secundario', role: 'status' });
         const tempo = elemento('p', { class: 'texto-secundario' });
         const feedback = elemento('div');
         let chave;
@@ -86,15 +86,12 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
 
         function exibir() {
             const segundos = configurado && !obterChave() ? intervalo.restante() : 0;
-            const mensagem = mensagens.get(id);
             const emAvaliacao = pendente?.projeto === projeto && pendente.id === id;
             const avaliacao = emAvaliacao ? undefined : projeto.validacoes[id];
             const descricao = emAvaliacao ? 'Avaliação em andamento…'
                 : avaliacao && !verificando ? (atual ? 'Avaliado' : 'Avaliação desatualizada')
                     : (vazio ? 'Seção vazia' : 'Não validado');
-            const textoAviso = mensagem ?? '';
             if (estado.textContent !== descricao) estado.textContent = descricao;
-            if (aviso.textContent !== textoAviso) aviso.textContent = textoAviso;
             const espera = segundos > 0 ? 'Próxima consulta em ' + formatarTempo(segundos) : '';
             if (tempo.textContent !== espera) tempo.textContent = espera;
             validar.disabled = !configurado || vazio || extenso || Boolean(pendente) || segundos > 0 || atual || verificando;
@@ -129,7 +126,7 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
         }
 
         const bloco = elemento('div', { class: 'bloco-validacao' },
-            estado, elemento('div', { class: 'validacao' }, validar, tempo, ajuda), aviso, dialogo.janela, feedback);
+            estado, elemento('div', { class: 'validacao' }, validar, tempo, ajuda), dialogo.janela, feedback);
         dialogo.janela.addEventListener('close', () => validar.focus());
         tela = { exibir, atualizar, limpar: dialogo.limpar };
         atualizar();
@@ -139,7 +136,7 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
     return {
         montar, fecharTela,
         atualizar: () => tela?.atualizar(),
-        reiniciar: () => { mensagens.clear(); fecharTela(); },
+        reiniciar: fecharTela,
         encerrar() {
             encerrado = true;
             fecharTela();

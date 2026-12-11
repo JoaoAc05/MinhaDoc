@@ -136,7 +136,7 @@ describe('Fluxo de arquivos na interface', () => {
     }
 
     const tituloVisivel = () => document.querySelector('main input').value;
-    const mensagem = () => document.querySelector('.mensagem-arquivos').textContent;
+    const mensagem = () => document.querySelector('.mensagem-notificacao').textContent;
 
     it('valida antes de pedir confirmação e mantém o projeto se o usuário cancelar', async () => {
         const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);

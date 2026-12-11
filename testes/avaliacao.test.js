@@ -57,7 +57,7 @@ it('persiste intervalo separado, libera apenas a reserva atual e expira após 30
 });
 
 it('salva a chave apenas na sessão e valida com ela durante o intervalo institucional', async () => {
-    const chave = 'chave-propria-ficticia-do-aluno';
+    const chave = 'AQ.chave-propria-ficticia-do-aluno';
     const fetch = vi.fn(async (endereco, opcoes) => {
         const { chaveGemini, tokenVerificacao, ...consulta } = JSON.parse(opcoes.body);
         expect(chaveGemini).toBe(chave);
@@ -69,8 +69,16 @@ it('salva a chave apenas na sessão e valida com ela durante o intervalo institu
     history.replaceState(null, '', '/#/configuracao');
     encerrar = iniciarAplicacao(document.body.firstElementChild, { endereco: 'https://api.example.com/validar', chaveSite: 'teste' });
     expect(document.querySelector('a[aria-label="Configuração"]').getAttribute('aria-current')).toBe('page');
+    const salvarChave = [...document.querySelectorAll('button')].find((botao) => botao.textContent === 'Usar minha chave');
+    salvarChave.click();
+    const notificacao = document.querySelector('.notificacao');
+    expect(notificacao.hidden).toBe(false);
+    expect(notificacao.querySelector('[role="alert"]').textContent).toContain('Google AI Studio');
+    notificacao.querySelector('button').click();
+    expect(notificacao.hidden).toBe(true);
     document.querySelector('#chave-gemini').value = chave;
-    [...document.querySelectorAll('button')].find((botao) => botao.textContent === 'Usar minha chave').click();
+    salvarChave.click();
+    expect(notificacao.dataset.tipo).toBe('sucesso');
     expect(document.querySelector('#chave-gemini').value).toBe('');
     expect(JSON.stringify(localStorage)).not.toContain(chave);
     history.replaceState(null, '', '/#/documentacao/resumo');

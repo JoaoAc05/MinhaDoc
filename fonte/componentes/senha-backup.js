@@ -5,7 +5,7 @@ export function pedirSenha({ exportando, executar }) {
         const senha = elemento('input', { type: 'password', maxlength: '256', required: '',
             autocomplete: exportando ? 'new-password' : 'off', autofocus: '' });
         const titulo = elemento('h2', { id: 'titulo-senha-backup' }, exportando ? 'Proteger a chave' : 'Desbloquear a chave');
-        const aviso = elemento('p', { role: 'status' });
+        const aviso = elemento('p', { class: 'aviso-dialogo', role: 'alert' });
         const confirmar = elemento('button', { type: 'submit' }, exportando ? 'Proteger e exportar' : 'Desbloquear');
         const cancelar = botao(exportando ? 'Cancelar' : 'Importar só o projeto', () => janela.close());
         const formulario = elemento('form', {},

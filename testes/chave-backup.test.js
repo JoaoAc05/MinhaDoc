@@ -7,7 +7,7 @@ import { desbloquearChave, protegerChave } from '../fonte/servicos/chave-backup.
 
 it('protege a chave no JSON e só a recupera com a senha correta', async () => {
     const projeto = criarProjeto();
-    const chave = 'chave-propria-ficticia-do-aluno';
+    const chave = 'AQ.chave-propria-ficticia-do-aluno';
     const senha = 'uma senha exclusiva para o backup';
     const chaveProtegida = await protegerChave(chave, senha);
     const json = JSON.stringify({ versaoBackup: 1, projeto: JSON.parse(escreverProjeto(projeto)), chaveProtegida });

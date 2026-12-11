@@ -3,7 +3,9 @@ export const ACAO_TURNSTILE = 'validar_secao';
 export const ETAPAS = ['', 'I', 'II', 'III', 'IV'];
 export const LIMITE_CORPO = 384 * 1024;
 export const LIMITE_CONTEUDO_AVALIACAO = 24_000;
-export const chaveGeminiValida = (chave) => typeof chave === 'string' && /^[A-Za-z0-9_-]{20,256}$/.test(chave);
+export const LIMITE_CHAVE_GEMINI = 256;
+export const chaveGeminiValida = (chave) => typeof chave === 'string' && chave.length <= LIMITE_CHAVE_GEMINI
+    && chave === chave.trim() && /^(?:[A-Za-z0-9_-]{20,}|AQ\.[A-Za-z0-9_-]{17,}={0,2})$/.test(chave);
 
 export const objeto = (valor, campos) =>
     valor !== null && typeof valor === 'object' && !Array.isArray(valor)

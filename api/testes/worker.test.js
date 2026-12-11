@@ -167,7 +167,7 @@ describe('Worker de avaliação', () => {
 
     it('testa somente uma chave própria e envia uma mensagem fixa ao Gemini', async () => {
         const { enviar, requisitar, ambiente } = contexto();
-        const chaveGemini = 'chave-propria-ficticia-do-aluno';
+        const chaveGemini = 'AQ.chave-propria-ficticia-do-aluno';
         const entrada = { operacao: 'testar-conexao', tokenVerificacao: ENTRADA.tokenVerificacao };
         expect((await enviar({ corpo: JSON.stringify(entrada) })).status).toBe(400);
         expect(await (await enviar({ corpo: JSON.stringify({ ...entrada, chaveGemini }) })).json()).toEqual({ conectado: true });

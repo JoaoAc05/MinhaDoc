@@ -85,7 +85,7 @@ async function enviarSolicitacao(endereco, dadosEnvio) {
 
 export async function testarConexao(endereco, chaveGemini, tokenVerificacao) {
     const { dados, erro } = await enviarSolicitacao(endereco, { operacao: 'testar-conexao', chaveGemini, tokenVerificacao });
-    return erro ?? (dados?.conectado === true ? 'Conexão com o Gemini confirmada.' : 'Resposta inesperada do servidor.');
+    return dados?.conectado === true ? {} : { erro: erro ?? 'Resposta inesperada do servidor.' };
 }
 
 export async function solicitarAvaliacao(endereco, consulta, tokenVerificacao, chaveGemini) {
