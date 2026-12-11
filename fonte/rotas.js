@@ -4,6 +4,7 @@ import { paginas } from './paginas/auxiliares.js';
 export const rotaSecao = (identificador) => '#/documentacao/' + identificador;
 
 export function resolverRota(fragmento) {
+    if (fragmento === '#/configuracao') return { configuracao: true };
     for (const grupo of paginas) {
         if (fragmento === '#/' + grupo.id) {
             return grupo.paginas ? { pagina: grupo.paginas[0], grupo } : { pagina: grupo };

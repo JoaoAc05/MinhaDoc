@@ -4,20 +4,27 @@ import { controlesArquivos } from './componentes/arquivos-projeto.js';
 import { elemento } from './componentes/elementos.js';
 import { mostrarDocumentacao } from './paginas/documentacao.js';
 import { mostrarLeitura } from './paginas/auxiliares.js';
+import { mostrarConfiguracao } from './paginas/configuracao.js';
 import { criarAvaliador } from './componentes/avaliacao.js';
+import { pedirSenha } from './componentes/senha-backup.js';
 import { criarProjeto } from './estado/projeto.js';
 import { resolverRota } from './rotas.js';
 import { armazenamentoProjeto, CHAVE_PROJETO, MENSAGENS } from './servicos/armazenamento.js';
-import { exportarProjeto, importarProjeto } from './servicos/arquivos-projeto.js';
+import { exportarProjeto, importarBackup } from './servicos/arquivos-projeto.js';
+import { desbloquearChave, protegerChave } from './servicos/chave-backup.js';
+import { configuracaoValidacao } from './servicos/validacao.js';
 
 const MODELO_VAZIO = JSON.stringify(criarProjeto());
+const CHAVE_ULTIMO_BACKUP = 'minhadoc.ultimo-backup';
 
-export function iniciarAplicacao(raiz, configuracao) {
+export function iniciarAplicacao(raiz, configuracao = configuracaoValidacao) {
     const armazenamento = armazenamentoProjeto();
     let projeto = armazenamento.carregar();
     let mensagem = '';
     let selecaoArquivo = 0;
-    const avaliador = criarAvaliador(() => projeto, gravarProjeto, configuracao);
+    let chaveGemini = '';
+    const obterChave = () => chaveGemini;
+    const avaliador = criarAvaliador(() => projeto, gravarProjeto, configuracao, obterChave);
 
     function informar(texto) {
         mensagem = texto;
@@ -36,7 +43,7 @@ export function iniciarAplicacao(raiz, configuracao) {
     }
 
     function gravarEdicao(evento) {
-        if (!evento.target.closest('main')) return;
+        if (!evento.target.closest('main') || resolverRota(window.location.hash).configuracao) return;
         gravarProjeto();
         avaliador.atualizar();
     }
@@ -44,14 +51,15 @@ export function iniciarAplicacao(raiz, configuracao) {
     async function importar(arquivo) {
         const selecao = ++selecaoArquivo;
         informar('Verificando o arquivo…');
-        let importado;
+        let backup;
         try {
-            importado = await importarProjeto(arquivo);
+            backup = await importarBackup(arquivo);
         } catch (erro) {
             if (selecao === selecaoArquivo) informar(erro.message);
             return;
         }
         if (selecao !== selecaoArquivo) return;
+        const { projeto: importado, chaveProtegida } = backup;
         const estado = armazenamento.obterEstado();
         const temProjeto = JSON.stringify(projeto) !== MODELO_VAZIO
             || ['restaurado', 'invalido', 'conflito', 'indisponivel'].includes(estado);
@@ -59,6 +67,9 @@ export function iniciarAplicacao(raiz, configuracao) {
             informar('Importação cancelada.');
             return;
         }
+        const chaveImportada = chaveProtegida
+            ? await pedirSenha({ executar: (senha) => desbloquearChave(chaveProtegida, senha) }) : undefined;
+        if (selecao !== selecaoArquivo) return;
         const resultado = armazenamento.salvar(importado, { substituir: temProjeto });
         mostrarEstado(resultado);
         if (resultado !== 'salvo') {
@@ -66,26 +77,63 @@ export function iniciarAplicacao(raiz, configuracao) {
             return;
         }
         projeto = importado;
+        if (chaveImportada) chaveGemini = chaveImportada;
         avaliador.reiniciar();
-        mensagem = 'Projeto importado e salvo neste navegador.';
+        mensagem = chaveImportada ? 'Projeto importado e chave configurada nesta sessão.' : 'Projeto importado e salvo neste navegador.';
         exibir();
         raiz.querySelector('.acoes-arquivos button')?.focus();
     }
 
-    function exportar() {
+    function textoUltimoBackup() {
         try {
-            exportarProjeto(projeto);
+            const data = new Date(window.localStorage.getItem(CHAVE_ULTIMO_BACKUP) ?? '');
+            if (Number.isFinite(data.getTime())) return 'Última exportação neste navegador: ' + data.toLocaleString('pt-BR');
+        } catch { /* A data é opcional quando o armazenamento está indisponível. */ }
+        return 'Nenhuma exportação registrada neste navegador.';
+    }
+
+    async function exportar(incluirChave = false) {
+        const chave = chaveGemini;
+        const projetoExportado = projeto;
+        try {
+            const protegida = incluirChave && chave
+                ? await pedirSenha({ exportando: true, executar: (senha) => protegerChave(chave, senha) }) : undefined;
+            if (incluirChave && !protegida) return;
+            exportarProjeto(projetoExportado, protegida);
+            try { window.localStorage.setItem(CHAVE_ULTIMO_BACKUP, new Date().toISOString()); } catch { /* Download já iniciado. */ }
+            const data = raiz.querySelector('.ultimo-backup');
+            if (data) data.textContent = textoUltimoBackup();
             informar('Backup JSON preparado para download.');
         } catch {
             informar('Não foi possível preparar o backup JSON.');
         }
     }
 
+    function limparDados() {
+        if (!window.confirm('Apagar o projeto e as avaliações salvas neste navegador?')) return;
+        try {
+            projeto = armazenamento.limpar();
+        } catch {
+            informar('Não foi possível limpar o projeto deste navegador.');
+            return;
+        }
+        try { window.localStorage.removeItem(CHAVE_ULTIMO_BACKUP); } catch { /* Metadado opcional. */ }
+        selecaoArquivo++;
+        chaveGemini = '';
+        avaliador.reiniciar();
+        mensagem = 'Projeto e avaliações locais apagados.';
+        exibir(true);
+    }
+
     function exibir(moverFoco = false) {
         const rolagemSumario = raiz.querySelector('.lateral nav')?.scrollTop ?? 0;
         const rota = resolverRota(window.location.hash);
         avaliador.fecharTela();
-        const pagina = rota.secao
+        const arquivos = { importar, exportar, mensagem, estado: MENSAGENS[armazenamento.obterEstado()] };
+        const pagina = rota.configuracao ? mostrarConfiguracao({
+            obterChave, definirChave: (chave) => { chaveGemini = chave; }, configuracao, arquivos,
+            limpar: limparDados, ultimoBackup: elemento('p', { class: 'ultimo-backup' }, textoUltimoBackup()),
+        }) : rota.secao
             ? mostrarDocumentacao(rota.secao, projeto, avaliador)
             : mostrarLeitura(rota.pagina);
         const principal = elemento('main', { id: 'conteudo' }, pagina);
@@ -95,19 +143,17 @@ export function iniciarAplicacao(raiz, configuracao) {
             principal.querySelector('h1').focus();
         });
 
-        const lateral = rota.grupo
+        const lateral = rota.configuracao ? undefined : rota.grupo
             ? painelLateral(rota.grupo.titulo, listaNavegacao(rota.grupo.paginas, rota.grupo.rota, rota.pagina))
-            : menuLateral(rota.secao, controlesArquivos({
-                importar, exportar, mensagem, estado: MENSAGENS[armazenamento.obterEstado()],
-            }));
+            : menuLateral(rota.secao, controlesArquivos({ ...arquivos, exportar: () => exportar() }));
         const estrutura = rota.grupo ? 'estrutura estrutura-guia'
             : rota.secao ? 'estrutura' : 'estrutura estrutura-leitura';
         raiz.replaceChildren(atalho, cabecalho(rota),
-            elemento('div', { class: estrutura }, lateral, principal),
-            elemento('footer', {}, 'MinhaDoc 0.5 · Análise e Desenvolvimento de Sistemas'));
-        const sumario = lateral.querySelector('nav');
-        sumario.scrollTop = rolagemSumario;
-        const ativo = sumario.querySelector('[aria-current]');
+            elemento('div', { class: estrutura }, ...(lateral ? [lateral] : []), principal),
+            elemento('footer', {}, 'MinhaDoc 0.7 · Análise e Desenvolvimento de Sistemas'));
+        const sumario = lateral?.querySelector('nav');
+        if (sumario) sumario.scrollTop = rolagemSumario;
+        const ativo = sumario?.querySelector('[aria-current]');
         if (ativo && ativo.getBoundingClientRect().bottom > sumario.getBoundingClientRect().bottom) {
             sumario.scrollTop += ativo.getBoundingClientRect().bottom - sumario.getBoundingClientRect().bottom;
         }
@@ -136,6 +182,7 @@ export function iniciarAplicacao(raiz, configuracao) {
     exibir();
     return () => {
         selecaoArquivo++;
+        chaveGemini = '';
         avaliador.encerrar();
         raiz.removeEventListener('input', gravarEdicao);
         raiz.removeEventListener('projetoalterado', gravarEdicao);

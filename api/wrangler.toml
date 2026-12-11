@@ -17,3 +17,8 @@ simple = { limit = 30, period = 60 }
 name = "LIMITE_VALIDACAO"
 namespace_id = "19301"
 simple = { limit = 6, period = 60 }
+
+[[ratelimits]]
+name = "LIMITE_CHAVE_PROPRIA"
+namespace_id = "19303"
+simple = { limit = 20, period = 60 }

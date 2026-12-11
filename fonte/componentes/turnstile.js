@@ -28,13 +28,16 @@ function carregarTurnstile() {
     return carregamento;
 }
 
-export function dialogoValidacao(chaveSite, enviar) {
+export function dialogoValidacao(chaveSite, enviar, {
+    titulo = 'Enviar texto ao Gemini', rotulo = 'Enviar para avaliação', descricao = '',
+    textoEnvio = 'Serão enviados ao Gemini o título, a etapa e o conteúdo deste tópico. No plano gratuito, o Google pode usar esse conteúdo para melhorar seus produtos. Retire dados pessoais ou sigilosos antes de enviar.',
+} = {}) {
     let token;
     let widget;
     let api;
     const recipiente = elemento('div');
     const aviso = elemento('p', { role: 'status' });
-    const confirmar = botao('Enviar para avaliação', () => {
+    const confirmar = botao(rotulo, () => {
         const verificado = token;
         limpar();
         janela.close();
@@ -42,8 +45,8 @@ export function dialogoValidacao(chaveSite, enviar) {
     }, { disabled: '' });
     const cancelar = botao('Cancelar', () => janela.close(), { autofocus: '' });
     const janela = elemento('dialog', { 'aria-labelledby': 'titulo-envio-validacao' },
-        elemento('h2', { id: 'titulo-envio-validacao' }, 'Enviar texto ao Gemini'),
-        elemento('p', {}, 'Serão enviados ao Gemini o título, a etapa e o conteúdo deste tópico. No plano gratuito, o Google pode usar esse conteúdo para melhorar seus produtos. Retire dados pessoais ou sigilosos antes de enviar.'),
+        elemento('h2', { id: 'titulo-envio-validacao' }, titulo),
+        elemento('p', {}, textoEnvio), descricao,
         recipiente, aviso, elemento('div', { class: 'validacao' }, cancelar, confirmar));
 
     function limpar() {

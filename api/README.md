@@ -1,4 +1,8 @@
-# API do MinhaDoc 0.3
+# API do MinhaDoc 0.7
+
+O POST para `/validar` aceita `chaveGemini` opcional nas avaliações. Quando ausente, a requisição usa `CHAVE_API_GEMINI`. A operação `testar-conexao` exige a chave própria e o token Turnstile. Ela envia uma mensagem fixa ao Gemini e comprova que o modelo aceitou a solicitação. Ela pode consumir cota e não envia dados do projeto.
+
+A chave própria viaja no corpo HTTPS até o Worker e segue apenas no cabeçalho de autenticação do Gemini. Falhas com a chave própria são devolvidas ao aluno, sem nova consulta com a chave institucional.
 
 ## Verificação local
 
@@ -68,7 +72,7 @@ Se o Worker atualizado continuar retornando `verificacao-indisponivel`, abra os 
 
 ## Limites desta entrega
 
-- Há dois limites iniciais aproximados por localidade Cloudflare, de 30 verificações e 6 consultas Gemini por minuto. O intervalo de cinco minutos no navegador é separado do projeto e independe de importação. Onde disponível, o navegador usa Web Locks para evitar chamadas simultâneas entre abas.
+- Há limites aproximados por localidade Cloudflare de 30 verificações por minuto, 6 consultas institucionais e 20 consultas com chave própria por minuto. O teste de conexão usa o limite da chave própria. O intervalo de cinco minutos vale para a chave institucional e independe de importação ou limpeza do projeto. Onde disponível, o navegador usa Web Locks para evitar avaliações simultâneas entre abas.
 - Os limites regionais e a cota do projeto no Gemini são as proteções desta entrega. Um teto estrito mundial e um controle estrito de concorrência no servidor dependem de estado coordenado, como Durable Objects, e ficam para decisão explícita. CORS e Turnstile auxiliam na mitigação de abuso em uma API pública. [Rate Limiting e limites estritos](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
 - O Worker nunca envia token Turnstile ou identificação dos integrantes e do mentor ao Gemini. Pode haver dados pessoais no conteúdo escrito pelo próprio aluno. A interface pede sua remoção antes do envio.
 - As rubricas e os pesos são iniciais, versionados no código e sujeitos à revisão pedagógica. Ao mudar uma rubrica, incremente `VERSAO_CRITERIOS` em `compartilhado/contrato.js`. Os backups são editáveis pelo usuário e não constituem comprovação de uma avaliação.

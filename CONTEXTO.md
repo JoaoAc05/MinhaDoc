@@ -234,6 +234,8 @@ Salvar automaticamente, restaurar ao recarregar, tratar indisponibilidade/cota d
 
 ## 8. Avaliação por IA (versão 0.3)
 
+A partir da 0.7, a chave institucional permanece no Worker e mantém o intervalo de cinco minutos. A Configuração permite uma chave própria em memória, com limite de consultas separado no Worker e sem o intervalo de cinco minutos. O backup JSON inclui a chave própria somente por escolha explícita, protegida por senha com AES-GCM e PBKDF2. A senha e a chave institucional ficam fora do backup. O teste de conexão usa uma mensagem fixa, Turnstile e o limite da chave própria.
+
 Apenas por ação explícita do aluno. Uma chamada por avaliação incluindo análise textual. Reutilizar avaliação se conteúdo, contexto e critérios não mudaram; preservar avaliação anterior quando falhar; marcar desatualizada após edição. Não impedir navegação/exportação por nota ou falta de validação. Não criar nota geral.
 
 API `POST /validar`, `Content-Type: application/json`, exemplo:

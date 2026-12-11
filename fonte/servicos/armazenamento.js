@@ -58,5 +58,12 @@ export function armazenamentoProjeto(obterArmazenamento = () => window.localStor
         return estado;
     }
 
-    return { carregar, salvar, verificarAlteracao, obterEstado: () => estado };
+    function limpar() {
+        obterArmazenamento().removeItem(CHAVE_PROJETO);
+        leituraAnterior = null;
+        estado = 'vazio';
+        return criarProjeto();
+    }
+
+    return { carregar, salvar, limpar, verificarAlteracao, obterEstado: () => estado };
 }

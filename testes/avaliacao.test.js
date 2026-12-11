@@ -56,6 +56,36 @@ it('persiste intervalo separado, libera apenas a reserva atual e expira após 30
     expect(criarIntervalo().restante()).toBe(0);
 });
 
+it('salva a chave apenas na sessão e valida com ela durante o intervalo institucional', async () => {
+    const chave = 'chave-propria-ficticia-do-aluno';
+    const fetch = vi.fn(async (endereco, opcoes) => {
+        const { chaveGemini, tokenVerificacao, ...consulta } = JSON.parse(opcoes.body);
+        expect(chaveGemini).toBe(chave);
+        expect(tokenVerificacao).toBe('token-simulado');
+        return Response.json(resultado(await identificarConteudo(consulta)));
+    });
+    vi.stubGlobal('fetch', fetch);
+    const reserva = criarIntervalo().reservar();
+    history.replaceState(null, '', '/#/configuracao');
+    encerrar = iniciarAplicacao(document.body.firstElementChild, { endereco: 'https://api.example.com/validar', chaveSite: 'teste' });
+    expect(document.querySelector('a[aria-label="Configuração"]').getAttribute('aria-current')).toBe('page');
+    document.querySelector('#chave-gemini').value = chave;
+    [...document.querySelectorAll('button')].find((botao) => botao.textContent === 'Usar minha chave').click();
+    expect(document.querySelector('#chave-gemini').value).toBe('');
+    expect(JSON.stringify(localStorage)).not.toContain(chave);
+    history.replaceState(null, '', '/#/documentacao/resumo');
+    window.dispatchEvent(new Event('hashchange'));
+    const editor = document.querySelector('textarea');
+    editor.value = 'Conteúdo fictício.';
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('.bloco-validacao button').click();
+    await vi.waitFor(() => expect(document.querySelector('.bloco-validacao dialog button:last-child').disabled).toBe(false));
+    document.querySelector('.bloco-validacao dialog button:last-child').click();
+    await vi.waitFor(() => expect(document.querySelector('.estado-secao').textContent).toBe('Avaliado'));
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(localStorage.getItem(CHAVE_INTERVALO)).toBe(String(reserva));
+});
+
 it('envia somente após consentimento, salva o resultado, reaproveita e sinaliza edição', async () => {
     const fetch = vi.fn(async (endereco, opcoes) => {
         const { tokenVerificacao, ...consulta } = JSON.parse(opcoes.body);

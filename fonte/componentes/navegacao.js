@@ -12,6 +12,9 @@ export function cabecalho(rota) {
     const links = [
         linkAtual('Documentação', rotaSecao('identificacao'), Boolean(rota.secao)),
         ...paginas.map(({ id, titulo }) => linkAtual(titulo, '#/' + id, (rota.grupo ?? rota.pagina)?.id === id)),
+        elemento('a', { href: '#/configuracao', 'aria-label': 'Configuração', title: 'Configuração',
+            class: 'icone-configuracao', ...(rota.configuracao ? { 'aria-current': 'page' } : {}) },
+        elemento('span', { 'aria-hidden': 'true' }, '⚙️')),
     ];
     return elemento('header', { class: 'cabecalho' },
         elemento('div', { class: 'barra' },

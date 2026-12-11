@@ -1,6 +1,15 @@
 # MinhaDoc
 
-Guia dos Projetos Interdisciplinares de ADS da UNIFASIPE. A versão **0.6.0** consolida a avaliação por IA e melhora a apresentação de uma nova avaliação em andamento.
+Guia dos Projetos Interdisciplinares de ADS da UNIFASIPE. A versão **0.7.0** inclui a página de Configuração, acessível pela engrenagem no menu principal.
+
+## Configuração
+
+- Cadastre uma chave própria do Gemini para esta sessão ou deixe o campo vazio para usar a chave institucional. A chave própria usa a cota do aluno e dispensa a espera de cinco minutos.
+- Use **Testar conexão com o Gemini** para fazer uma consulta curta com a chave própria. O teste envia uma mensagem fixa e pode consumir cota do projeto no Google.
+- Em **Dados locais**, importe, exporte ou limpe o projeto e as avaliações deste navegador. Para incluir a chave própria no JSON, marque a opção de backup criptografado e crie uma senha exclusiva. Na importação, use essa senha ou importe só o projeto. Backups anteriores continuam aceitos. Guarde a senha para recuperar a chave.
+- A chave digitada fica em memória até sair da página ou recarregar o site. A limpeza local preserva o controle de espera da chave institucional.
+
+Para publicar, implante o Worker atualizado antes de rodar o workflow do GitHub Pages. O novo limite da chave própria é provisionado pelo Wrangler. As variáveis e os segredos atuais continuam válidos.
 
 O painel mostra a orientação principal, o vídeo de apoio e o botão para abrir os detalhes.
 

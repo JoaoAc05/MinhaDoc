@@ -10,7 +10,9 @@ export const configuracaoValidacao = {
 };
 
 const MENSAGENS = {
-    'cota-gemini': 'A cota gratuita do Gemini foi atingida. Tente novamente mais tarde.',
+    'cota-gemini': 'O Gemini atingiu o limite de solicitações ou de cota da chave usada. Tente novamente mais tarde.',
+    'chave-invalida': 'O formato da chave Gemini é inválido.',
+    'chave-ou-modelo': 'O Gemini recusou a solicitação. Confira a chave e o acesso do seu projeto ao modelo configurado.',
     'limite-api': 'A API está recebendo muitas solicitações. Tente novamente em instantes.',
     'token-invalido': 'A verificação expirou ou falhou. Abra a validação novamente.',
     'nao-configurado': 'A avaliação por IA ainda não foi configurada. Avise o responsável pelo MinhaDoc.',
@@ -64,11 +66,11 @@ export function criarIntervalo() {
     };
 }
 
-export async function solicitarAvaliacao(endereco, consulta, token) {
+async function enviarSolicitacao(endereco, dadosEnvio) {
     const resposta = await fetch(endereco, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...consulta, tokenVerificacao: token }),
+        body: JSON.stringify(dadosEnvio),
         signal: AbortSignal.timeout(30_000),
         credentials: 'omit',
         redirect: 'error',
@@ -78,6 +80,20 @@ export async function solicitarAvaliacao(endereco, consulta, token) {
         return { erro: MENSAGENS[dados?.codigo] ?? 'A avaliação está indisponível. Tente novamente mais tarde.',
             liberarIntervalo: dados?.consumida === false };
     }
+    return { dados };
+}
+
+export async function testarConexao(endereco, chaveGemini, tokenVerificacao) {
+    const { dados, erro } = await enviarSolicitacao(endereco, { operacao: 'testar-conexao', chaveGemini, tokenVerificacao });
+    return erro ?? (dados?.conectado === true ? 'Conexão com o Gemini confirmada.' : 'Resposta inesperada do servidor.');
+}
+
+export async function solicitarAvaliacao(endereco, consulta, tokenVerificacao, chaveGemini) {
+    const resposta = await enviarSolicitacao(endereco, {
+        ...consulta, tokenVerificacao, ...(chaveGemini ? { chaveGemini } : {}),
+    });
+    if (resposta.erro) return resposta;
+    const { dados } = resposta;
     if (!avaliacaoValida(dados) || dados.identificadorConteudo !== await identificarConteudo(consulta)) {
         return { erro: MENSAGENS['resposta-invalida'] };
     }

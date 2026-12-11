@@ -29,6 +29,7 @@ function contexto() {
         MODELO_GEMINI: 'gemini-3.1-flash-lite',
         LIMITE_VERIFICACAO: { limit: vi.fn().mockResolvedValue({ success: true }) },
         LIMITE_VALIDACAO: { limit: vi.fn().mockResolvedValue({ success: true }) },
+        LIMITE_CHAVE_PROPRIA: { limit: vi.fn().mockResolvedValue({ success: true }) },
     };
     const worker = criarWorker(requisitar);
     function enviar({ origem = ORIGEM, corpo = JSON.stringify(ENTRADA), metodo = 'POST', tipo = 'application/json' } = {}) {
@@ -145,6 +146,36 @@ describe('Worker de avaliação', () => {
         expect(pedido.systemInstruction.parts[0].text).not.toContain(consulta.conteudo);
         expect(JSON.parse(pedido.contents[0].parts[0].text)).toEqual(consulta);
         expect(pedido.tools).toBeUndefined();
+    });
+
+    it('usa limite separado e nunca recorre à chave institucional se a própria falhar', async () => {
+        const { enviar, requisitar, ambiente, verificacao } = contexto();
+        const chaveGemini = 'chave-propria-ficticia-do-aluno';
+        const corpo = JSON.stringify({ ...ENTRADA, chaveGemini });
+        requisitar.mockResolvedValueOnce(Response.json(verificacao)).mockResolvedValueOnce(new Response(null, { status: 403 }));
+        expect(await (await enviar({ corpo })).json()).toEqual({ codigo: 'chave-ou-modelo', consumida: true });
+        expect(ambiente.LIMITE_CHAVE_PROPRIA.limit).toHaveBeenCalledOnce();
+        expect(ambiente.LIMITE_VALIDACAO.limit).not.toHaveBeenCalled();
+        expect(requisitar).toHaveBeenCalledTimes(2);
+        const envio = requisitar.mock.calls[1][1];
+        expect(envio.headers['x-goog-api-key']).toBe(chaveGemini);
+        expect(envio.body).not.toContain(chaveGemini);
+        expect(await (await enviar({ corpo: JSON.stringify({ ...ENTRADA, chaveGemini: 'invalida' }) })).json())
+            .toEqual({ codigo: 'chave-invalida', consumida: false });
+        expect(requisitar).toHaveBeenCalledTimes(2);
+    });
+
+    it('testa somente uma chave própria e envia uma mensagem fixa ao Gemini', async () => {
+        const { enviar, requisitar, ambiente } = contexto();
+        const chaveGemini = 'chave-propria-ficticia-do-aluno';
+        const entrada = { operacao: 'testar-conexao', tokenVerificacao: ENTRADA.tokenVerificacao };
+        expect((await enviar({ corpo: JSON.stringify(entrada) })).status).toBe(400);
+        expect(await (await enviar({ corpo: JSON.stringify({ ...entrada, chaveGemini }) })).json()).toEqual({ conectado: true });
+        expect(requisitar).toHaveBeenCalledTimes(2);
+        expect(ambiente.LIMITE_VALIDACAO.limit).not.toHaveBeenCalled();
+        const envio = requisitar.mock.calls[1][1];
+        expect(envio.headers['x-goog-api-key']).toBe(chaveGemini);
+        expect(JSON.parse(envio.body).contents).toEqual([{ parts: [{ text: 'Responda apenas OK.' }] }]);
     });
 
     it('trata cota, timeout e saída incoerente como consumo incerto', async () => {

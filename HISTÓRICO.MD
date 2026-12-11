@@ -8,3 +8,4 @@
 - **0.5.0** · 01/12/2026 05:25 (UTC−04:00) · **Codex** · Documentação com painel de apoio, orientações revisadas e navegação entre tópicos.
 - **0.6 em andamento** · 01/12/2026 12:52 (UTC−04:00) · **Codex** · Diagnóstico da avaliação por IA e mensagens específicas para falhas do Turnstile e do Gemini.
 - **0.6.0** · 11/12/2026 11:04 (UTC−04:00) · **Codex** · Validação por IA confirmada em produção pelo usuário. Feedback anterior oculto durante nova avaliação e favicon corrigido para o GitHub Pages.
+- **0.7.0** · 11/12/2026 11:33 (UTC−04:00) · **Codex** · Configuração por engrenagem, chave Gemini própria, teste de conexão, backup criptografado e gestão dos dados locais. Validação local concluída, publicação pendente.

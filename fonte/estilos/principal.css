@@ -64,6 +64,12 @@ legend { padding: 0; margin-bottom: .5rem; font-weight: 650; }
 .navegacao-superior a, .sumario a { text-decoration: none; border-radius: .35rem; }
 .navegacao-superior a { padding: .55rem .7rem; font-size: .875rem; font-weight: 650; }
 .navegacao-superior a:hover, .sumario a:hover, a[aria-current] { background: var(--verde-claro); }
+.navegacao-superior .icone-configuracao { font-size: 1.35rem; line-height: 1; }
+.painel-configuracao { max-width: 58rem; }
+.grupo-configuracao { display: grid; gap: .75rem; justify-items: start; }
+.grupo-configuracao + .grupo-configuracao { border-top: 1px solid var(--borda); padding-top: 1rem; }
+.grupo-configuracao input[type="password"] { width: min(100%, 28rem); }
+.opcao-backup { display: flex; gap: .5rem; align-items: baseline; }
 .estrutura { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); gap: clamp(1.25rem, 1vw, 1rem); padding-block: 1.75rem; }
 .estrutura-leitura { display: block; }
 .estrutura-leitura .lateral { display: none; }

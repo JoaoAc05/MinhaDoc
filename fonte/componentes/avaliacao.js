@@ -14,7 +14,7 @@ function formatarTempo(segundos) {
     return Math.floor(segundos / 60) + ':' + String(segundos % 60).padStart(2, '0');
 }
 
-export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = configuracaoValidacao) {
+export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = configuracaoValidacao, obterChave = () => '') {
     const configurado = Boolean(endereco && chaveSite);
     const intervalo = criarIntervalo();
     const mensagens = new Map();
@@ -23,7 +23,7 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
     let encerrado = false;
     const timer = configurado ? window.setInterval(() => tela?.exibir(), 1000) : null;
 
-    async function solicitar(projeto, consulta, token) {
+    async function solicitar(projeto, consulta, token, chave) {
         if (encerrado || pendente || obterProjeto() !== projeto) return;
         pendente = { projeto, id: consulta.identificadorSecao };
         mensagens.delete(consulta.identificadorSecao);
@@ -31,10 +31,10 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
 
         async function executar(trava) {
             if (!trava) return;
-            const reserva = intervalo.reservar();
+            const reserva = chave ? undefined : intervalo.reservar();
             if (reserva === null) return;
-            const { avaliacao, erro, liberarIntervalo } = await solicitarAvaliacao(endereco, consulta, token);
-            if (liberarIntervalo) intervalo.liberar(reserva);
+            const { avaliacao, erro, liberarIntervalo } = await solicitarAvaliacao(endereco, consulta, token, chave);
+            if (liberarIntervalo && reserva !== undefined) intervalo.liberar(reserva);
             if (encerrado || obterProjeto() !== projeto) return;
             if (erro) mensagens.set(consulta.identificadorSecao, erro);
             if (avaliacao) {
@@ -67,10 +67,16 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
         const aviso = elemento('p', { class: 'texto-secundario', role: 'status' });
         const tempo = elemento('p', { class: 'texto-secundario' });
         const feedback = elemento('div');
+        let chave;
+        const descricaoChave = elemento('p');
         const dialogo = dialogoValidacao(chaveSite, (token) => {
-            void solicitar(projeto, montarConsulta(projeto, secao), token);
-        });
-        const validar = botao('Validar', dialogo.abrir, { disabled: '' });
+            void solicitar(projeto, montarConsulta(projeto, secao), token, chave);
+        }, { descricao: descricaoChave });
+        const validar = botao('Validar', () => {
+            chave = obterChave();
+            descricaoChave.textContent = chave ? 'Será usada sua chave Gemini.' : 'Será usada a chave institucional.';
+            void dialogo.abrir();
+        }, { disabled: '' });
         let atual = false;
         let verificando = false;
         let vazio;
@@ -79,7 +85,7 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
         let revisao = 0;
 
         function exibir() {
-            const segundos = configurado ? intervalo.restante() : 0;
+            const segundos = configurado && !obterChave() ? intervalo.restante() : 0;
             const mensagem = mensagens.get(id);
             const emAvaliacao = pendente?.projeto === projeto && pendente.id === id;
             const avaliacao = emAvaliacao ? undefined : projeto.validacoes[id];

@@ -2,7 +2,7 @@ import { LIMITE_CORPO } from '../../compartilhado/contrato.js';
 import { rubricas } from './criterios/indice.js';
 import { validarEntrada } from './entrada.js';
 import { FalhaHttp, lerJsonLimitado } from './http.js';
-import { avaliarComGemini, verificarTurnstile } from './provedores.js';
+import { avaliarComGemini, testarGemini, verificarTurnstile } from './provedores.js';
 
 function origemPermitida(origem, ambiente) {
     if (!origem || !ambiente.ORIGENS_PERMITIDAS?.split(',').map((item) => item.trim()).includes(origem)) return false;
@@ -52,19 +52,24 @@ export function criarWorker(requisitar = (...argumentos) => fetch(...argumentos)
                 }
                 const dados = await lerJsonLimitado(requisicao, LIMITE_CORPO,
                     new FalhaHttp(413, 'corpo-grande'), new FalhaHttp(400, 'entrada-invalida'));
-                const { tokenVerificacao, consulta } = validarEntrada(dados);
-                if (!ambiente.CHAVE_API_GEMINI || !ambiente.CHAVE_SECRETA_TURNSTILE
+                const { tokenVerificacao, chaveGemini, consulta, teste } = validarEntrada(dados);
+                const chave = chaveGemini ?? ambiente.CHAVE_API_GEMINI;
+                const limiteConsultas = chaveGemini ? ambiente.LIMITE_CHAVE_PROPRIA : ambiente.LIMITE_VALIDACAO;
+                if (!chave || !ambiente.CHAVE_SECRETA_TURNSTILE
                     || ambiente.MODELO_GEMINI !== 'gemini-3.1-flash-lite'
-                    || !ambiente.LIMITE_VERIFICACAO || !ambiente.LIMITE_VALIDACAO) {
+                    || !ambiente.LIMITE_VERIFICACAO || !limiteConsultas) {
                     throw new FalhaHttp(503, 'nao-configurado');
                 }
                 const verificacoes = await ambiente.LIMITE_VERIFICACAO.limit({ key: 'verificacao' });
                 if (!verificacoes.success) throw new FalhaHttp(429, 'limite-api');
                 await verificarTurnstile(tokenVerificacao, new URL(origem).hostname, ambiente, requisitar);
-                const limite = await ambiente.LIMITE_VALIDACAO.limit({ key: 'avaliacao' });
+                const limite = await limiteConsultas.limit({ key: 'avaliacao' });
                 if (!limite.success) throw new FalhaHttp(429, 'limite-api');
                 consultaIniciada = true;
-                return resposta(origem, 200, await avaliarComGemini(consulta, rubricas[consulta.identificadorSecao], ambiente, requisitar));
+                const modelo = ambiente.MODELO_GEMINI;
+                const resultado = teste ? await testarGemini(modelo, chave, requisitar)
+                    : await avaliarComGemini(consulta, rubricas[consulta.identificadorSecao], modelo, chave, requisitar, Boolean(chaveGemini));
+                return resposta(origem, 200, resultado);
             } catch (erro) {
                 if (!(erro instanceof FalhaHttp)) erro = new FalhaHttp(503, 'servico-indisponivel', consultaIniciada);
                 return resposta(origem, erro.status, { codigo: erro.message, consumida: erro.consumida });

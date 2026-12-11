@@ -70,27 +70,43 @@ export async function verificarTurnstile(token, hostname, ambiente, requisitar) 
     }
 }
 
-export async function avaliarComGemini(consulta, rubrica, ambiente, requisitar) {
-    const modelo = ambiente.MODELO_GEMINI;
-    const invalida = new FalhaHttp(502, 'resposta-invalida', true);
+async function consultarGemini(modelo, chave, requisitar, pedido, chavePropria) {
     let resposta;
     try {
         resposta = await requisitar('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', {
             method: 'POST',
             redirect: 'manual',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': ambiente.CHAVE_API_GEMINI },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
             signal: AbortSignal.timeout(20_000),
-            body: JSON.stringify({
-                systemInstruction: { parts: [{ text: INSTRUCAO + '\nRubrica: ' + JSON.stringify(rubrica) }] },
-                contents: [{ role: 'user', parts: [{ text: JSON.stringify(consulta) }] }],
-                generationConfig: { maxOutputTokens: 4096, responseMimeType: 'application/json', responseJsonSchema: ESQUEMA },
-            }),
+            body: JSON.stringify(pedido),
         });
     } catch {
         throw new FalhaHttp(504, 'provedor-indisponivel', true);
     }
     if (resposta.status === 429) throw new FalhaHttp(429, 'cota-gemini', true);
+    if (chavePropria && [400, 401, 403, 404].includes(resposta.status)) {
+        throw new FalhaHttp(422, 'chave-ou-modelo', true);
+    }
     if (!resposta.ok) throw new FalhaHttp(502, 'provedor-indisponivel', true);
+    return resposta;
+}
+
+export async function testarGemini(modelo, chave, requisitar) {
+    const resposta = await consultarGemini(modelo, chave, requisitar, {
+        contents: [{ parts: [{ text: 'Responda apenas OK.' }] }],
+        generationConfig: { maxOutputTokens: 64 },
+    }, true);
+    await resposta.body?.cancel();
+    return { conectado: true };
+}
+
+export async function avaliarComGemini(consulta, rubrica, modelo, chave, requisitar, chavePropria) {
+    const invalida = new FalhaHttp(502, 'resposta-invalida', true);
+    const resposta = await consultarGemini(modelo, chave, requisitar, {
+        systemInstruction: { parts: [{ text: INSTRUCAO + '\nRubrica: ' + JSON.stringify(rubrica) }] },
+        contents: [{ role: 'user', parts: [{ text: JSON.stringify(consulta) }] }],
+        generationConfig: { maxOutputTokens: 4096, responseMimeType: 'application/json', responseJsonSchema: ESQUEMA },
+    }, chavePropria);
     const envelope = await lerJsonLimitado(resposta, 64 * 1024, invalida, invalida);
     const candidato = envelope?.candidates?.[0];
     if (candidato?.finishReason !== 'STOP' || !Array.isArray(candidato.content?.parts)) throw invalida;

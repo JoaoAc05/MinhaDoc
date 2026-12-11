@@ -64,6 +64,17 @@ describe('Armazenamento local', () => {
     beforeEach(() => localStorage.clear());
     afterEach(() => vi.restoreAllMocks());
 
+    it('limpa somente o projeto armazenado e permite gravar um novo', () => {
+        const armazenamento = armazenamentoProjeto();
+        armazenamento.carregar();
+        armazenamento.salvar(prepararProjeto());
+        localStorage.setItem('outra-aplicacao', 'preservar');
+        expect(armazenamento.limpar()).toEqual(criarProjeto());
+        expect(localStorage.getItem(CHAVE_PROJETO)).toBeNull();
+        expect(localStorage.getItem('outra-aplicacao')).toBe('preservar');
+        expect(armazenamento.salvar(prepararProjeto('Novo'))).toBe('salvo');
+    });
+
     it('preserva o registro inválido até a substituição explícita', () => {
         localStorage.setItem(CHAVE_PROJETO, '{');
         const servico = armazenamentoProjeto();

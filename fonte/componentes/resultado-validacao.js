@@ -9,7 +9,7 @@ function grupo(titulo, itens) {
 export function resultadoValidacao({ pontuacao, situacao, dados }) {
     return elemento('section', { class: 'painel resultado-validacao', 'aria-label': 'Avaliação pedagógica' },
         elemento('h2', {}, 'Avaliação pedagógica'),
-        elemento('p', {}, pontuacao + '/100 · ' + situacao + ' · Feedback formativo, sem nota acadêmica.'),
+        elemento('p', {}, pontuacao + '/100 · ' + situacao),
         elemento('p', {}, dados.resumo),
         ...grupo('Critérios', dados.criterios.map(({ id, pontuacao, observacao }) =>
             id.replaceAll('-', ' ') + ' (' + pontuacao + '/100) — ' + observacao)),
