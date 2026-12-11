@@ -64,6 +64,8 @@ Na aba **Rede** das ferramentas do navegador, abra a resposta da requisição PO
 
 Após corrigir a configuração, valide um texto fictício no site publicado e confira se o feedback aparece. Compartilhe somente o status e o código da resposta ao reportar uma falha.
 
+Se o Worker atualizado continuar retornando `verificacao-indisponivel`, abra os logs em tempo real com `npx wrangler tail --config api/wrangler.toml` e repita uma validação fictícia. Procure a linha `Siteverify:`. Ela identifica falha na requisição, timeout, status HTTP inesperado, falha na leitura ou erro interno do provedor. Compartilhe somente essa linha. O diagnóstico registra valores fixos e o status HTTP, sem registrar token, chave ou texto.
+
 ## Limites desta entrega
 
 - Há dois limites iniciais aproximados por localidade Cloudflare, de 30 verificações e 6 consultas Gemini por minuto. O intervalo de cinco minutos no navegador é separado do projeto e independe de importação. Onde disponível, o navegador usa Web Locks para evitar chamadas simultâneas entre abas.

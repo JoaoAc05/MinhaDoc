@@ -1,6 +1,6 @@
 # MinhaDoc
 
-Guia dos Projetos Interdisciplinares de ADS da UNIFASIPE. A versão **0.5.0** reorganiza a Documentação com um painel de apoio ao lado do editor em telas largas e acima do conteúdo em telas estreitas.
+Guia dos Projetos Interdisciplinares de ADS da UNIFASIPE. A versão **0.6.0** consolida a avaliação por IA e melhora a apresentação de uma nova avaliação em andamento.
 
 O painel mostra a orientação principal, o vídeo de apoio e o botão para abrir os detalhes.
 

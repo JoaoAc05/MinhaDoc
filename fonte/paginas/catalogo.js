@@ -18,6 +18,7 @@ export const ferramentas = {
     Mermaid: 'https://mermaid.live/',    
     Paint: 'https://paint.js.org/',
     Miro: 'https://miro.com/',
+    Swagger: 'https://swagger.io/',
 };
 
 export function listaLinks(nomes, catalogo) {

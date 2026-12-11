@@ -7,8 +7,8 @@ const padrao = (escopo, evidencia) => criterios([
 ]);
 
 export const rubricas = {
-    resumo: padrao('Avalie síntese do objetivo, método, resultados e conclusões cabíveis à etapa.', 'Considere 150–500 palavras, parágrafo único e ausência de dados inventados.'),
-    'palavras-chave': padrao('Avalie relevância e especificidade dos termos em relação ao tema.', 'Considere três a cinco termos distintos, ordem alfabética e minúsculas quando cabíveis.'),
+    resumo: padrao('Avalie síntese do objetivo, método, resultados e conclusões cabíveis à etapa.', 'Considere 200–300 palavras, parágrafo único e ausência de dados inventados.'),
+    'palavras-chave': padrao('Avalie relevância e especificidade dos termos em relação ao tema.', 'Considere três a cinco termos distintos, ordem alfabética e minúsculas quando cabíveis.', 'As palavras utilizadas aqui devem ser distintas das palavras do título.'),
     introducao: padrao('Avalie contextualização, delimitação do problema e apresentação do projeto.', 'Considere pelo menos dois parágrafos e atribuição de dados e tendências.'),
     justificativa: criterios([
         ['problema', 'Identificação do gargalo ou da falha concreta.', 20],

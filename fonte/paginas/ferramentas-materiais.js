@@ -11,6 +11,7 @@ const grupos = [
     ['Modelagem de dados', [
         ['dbdiagram.io', 'Explore tabelas e relacionamentos a partir da descrição do esquema.'],
         ['Miro', 'Modele suas tabelas e diagramas com a equipe.'],
+        ['Swagger', 'Documente e teste APIs REST.'],
     ]],
     ['Protótipos e colaboração visual', [
         ['Figma', 'Esboce telas e simule os principais fluxos da interface.'],

@@ -97,6 +97,21 @@ describe('Worker de avaliação', () => {
         expect(requisitar).toHaveBeenCalledOnce();
     });
 
+    it('registra somente o status quando o Siteverify responde com erro HTTP', async () => {
+        const { enviar, requisitar } = contexto();
+        const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            requisitar.mockResolvedValueOnce(Response.redirect('https://outro.example.com/', 307));
+            const resposta = await enviar();
+            expect(resposta.status).toBe(503);
+            expect(await resposta.json()).toEqual({ codigo: 'verificacao-indisponivel', consumida: false });
+            expect(aviso.mock.calls).toEqual([['Siteverify: status-http', 307]]);
+            expect(requisitar).toHaveBeenCalledOnce();
+        } finally {
+            aviso.mockRestore();
+        }
+    });
+
     it('impede envio ao Gemini quando falta configuração ou o limite foi atingido', async () => {
         const { enviar, ambiente, requisitar } = contexto();
         ambiente.LIMITE_VALIDACAO.limit.mockResolvedValueOnce({ success: false });
@@ -122,6 +137,7 @@ describe('Worker de avaliação', () => {
         expect(avaliacao.situacao).toBe('adequado');
         expect(avaliacao.identificadorConteudo).toBe(await identificarConteudo(consulta));
         expect(requisitar).toHaveBeenCalledTimes(2);
+        expect(requisitar.mock.calls.map(([, opcoes]) => opcoes.redirect)).toEqual(['manual', 'manual']);
         const envio = requisitar.mock.calls[1][1];
         expect(envio.headers['x-goog-api-key']).toBe('segredo-teste');
         expect(envio.body).not.toContain('token-teste');

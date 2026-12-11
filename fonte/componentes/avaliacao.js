@@ -19,13 +19,13 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
     const intervalo = criarIntervalo();
     const mensagens = new Map();
     let tela;
-    let ocupado = false;
+    let pendente;
     let encerrado = false;
     const timer = configurado ? window.setInterval(() => tela?.exibir(), 1000) : null;
 
     async function solicitar(projeto, consulta, token) {
-        if (encerrado || ocupado || obterProjeto() !== projeto) return;
-        ocupado = true;
+        if (encerrado || pendente || obterProjeto() !== projeto) return;
+        pendente = { projeto, id: consulta.identificadorSecao };
         mensagens.delete(consulta.identificadorSecao);
         tela?.exibir();
 
@@ -49,7 +49,7 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
         } catch {
             mensagens.set(consulta.identificadorSecao, 'Não foi possível concluir a avaliação. Seu texto e o feedback anterior foram preservados.');
         } finally {
-            ocupado = false;
+            pendente = undefined;
             tela?.atualizar();
         }
     }
@@ -81,15 +81,17 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
         function exibir() {
             const segundos = configurado ? intervalo.restante() : 0;
             const mensagem = mensagens.get(id);
-            const avaliacao = projeto.validacoes[id];
-            const descricao = avaliacao && !verificando ? (atual ? 'Avaliado' : 'Avaliação desatualizada')
-                : (vazio ? 'Seção vazia' : 'Não validado');
-            const textoAviso = ocupado ? 'Avaliação em andamento…' : mensagem ?? '';
+            const emAvaliacao = pendente?.projeto === projeto && pendente.id === id;
+            const avaliacao = emAvaliacao ? undefined : projeto.validacoes[id];
+            const descricao = emAvaliacao ? 'Avaliação em andamento…'
+                : avaliacao && !verificando ? (atual ? 'Avaliado' : 'Avaliação desatualizada')
+                    : (vazio ? 'Seção vazia' : 'Não validado');
+            const textoAviso = mensagem ?? '';
             if (estado.textContent !== descricao) estado.textContent = descricao;
             if (aviso.textContent !== textoAviso) aviso.textContent = textoAviso;
             const espera = segundos > 0 ? 'Próxima consulta em ' + formatarTempo(segundos) : '';
             if (tempo.textContent !== espera) tempo.textContent = espera;
-            validar.disabled = !configurado || vazio || extenso || ocupado || segundos > 0 || atual || verificando;
+            validar.disabled = !configurado || vazio || extenso || Boolean(pendente) || segundos > 0 || atual || verificando;
             if (ultimaAvaliacao !== avaliacao) {
                 feedback.replaceChildren(...(avaliacao ? [resultadoValidacao(avaliacao)] : []));
                 ultimaAvaliacao = avaliacao;

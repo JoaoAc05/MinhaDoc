@@ -88,4 +88,18 @@ it('envia somente após consentimento, salva o resultado, reaproveita e sinaliza
     editar('Proposta revisada.');
     await vi.waitFor(() => expect(document.querySelector('.estado-secao').textContent).toBe('Avaliação desatualizada'));
     expect(document.querySelector('.resultado-validacao').textContent).toContain('78/100');
+
+    let responder;
+    fetch.mockImplementationOnce(() => new Promise((resolver) => { responder = resolver; }));
+    document.querySelector('.bloco-validacao button').click();
+    await vi.waitFor(() => expect(document.querySelector('.bloco-validacao dialog button:last-child').disabled).toBe(false));
+    document.querySelector('.bloco-validacao dialog button:last-child').click();
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    expect(document.querySelector('.estado-secao').textContent).toBe('Avaliação em andamento…');
+    expect(document.querySelector('.resultado-validacao')).toBeNull();
+
+    const { tokenVerificacao, ...consulta } = JSON.parse(fetch.mock.calls[1][1].body);
+    expect(tokenVerificacao).toBe('token-simulado');
+    responder(Response.json({ ...resultado(await identificarConteudo(consulta)), pontuacao: 83 }));
+    await vi.waitFor(() => expect(document.querySelector('.resultado-validacao').textContent).toContain('83/100'));
 });
