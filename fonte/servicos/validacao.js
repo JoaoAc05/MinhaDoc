@@ -77,22 +77,29 @@ async function enviarSolicitacao(endereco, dadosEnvio) {
     });
     const dados = await resposta.json();
     if (!resposta.ok) {
-        return { erro: MENSAGENS[dados?.codigo] ?? 'A avaliação está indisponível. Tente novamente mais tarde.',
+        return { codigo: dados?.codigo, erro: MENSAGENS[dados?.codigo],
             liberarIntervalo: dados?.consumida === false };
     }
     return { dados };
 }
 
 export async function testarConexao(endereco, chaveGemini, tokenVerificacao) {
-    const { dados, erro } = await enviarSolicitacao(endereco, { operacao: 'testar-conexao', chaveGemini, tokenVerificacao });
-    return dados?.conectado === true ? {} : { erro: erro ?? 'Resposta inesperada do servidor.' };
+    const { dados, erro, codigo } = await enviarSolicitacao(endereco, { operacao: 'testar-conexao', chaveGemini, tokenVerificacao });
+    if (dados?.conectado === true) return {};
+    if (codigo === 'entrada-invalida') {
+        return { erro: 'A API recusou o teste de conexão. Confira se o Worker publicado está atualizado.' };
+    }
+    return { erro: erro ?? 'O teste de conexão está indisponível. Tente novamente mais tarde.' };
 }
 
 export async function solicitarAvaliacao(endereco, consulta, tokenVerificacao, chaveGemini) {
     const resposta = await enviarSolicitacao(endereco, {
         ...consulta, tokenVerificacao, ...(chaveGemini ? { chaveGemini } : {}),
     });
-    if (resposta.erro) return resposta;
+    if (!Object.hasOwn(resposta, 'dados')) {
+        return { erro: resposta.erro ?? 'A avaliação está indisponível. Tente novamente mais tarde.',
+            liberarIntervalo: resposta.liberarIntervalo };
+    }
     const { dados } = resposta;
     if (!avaliacaoValida(dados) || dados.identificadorConteudo !== await identificarConteudo(consulta)) {
         return { erro: MENSAGENS['resposta-invalida'] };

@@ -1,9 +1,10 @@
 import { webcrypto } from 'node:crypto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { iniciarAplicacao } from '../fonte/principal.js';
+import { criarNotificacao } from '../fonte/componentes/notificacao.js';
 import { criarProjeto } from '../fonte/estado/projeto.js';
 import { lerProjeto, escreverProjeto } from '../fonte/servicos/formato-projeto.js';
-import { CHAVE_INTERVALO, criarIntervalo } from '../fonte/servicos/validacao.js';
+import { CHAVE_INTERVALO, criarIntervalo, testarConexao } from '../fonte/servicos/validacao.js';
 import { identificarConteudo, VERSAO_CRITERIOS } from '../compartilhado/contrato.js';
 import { dadosExemplo } from './avaliacao-exemplo.js';
 
@@ -74,8 +75,7 @@ it('salva a chave apenas na sessão e valida com ela durante o intervalo institu
     const notificacao = document.querySelector('.notificacao');
     expect(notificacao.hidden).toBe(false);
     expect(notificacao.querySelector('[role="alert"]').textContent).toContain('Google AI Studio');
-    notificacao.querySelector('button').click();
-    expect(notificacao.hidden).toBe(true);
+    expect(notificacao.querySelector('button')).toBeNull();
     document.querySelector('#chave-gemini').value = chave;
     salvarChave.click();
     expect(notificacao.dataset.tipo).toBe('sucesso');
@@ -92,6 +92,29 @@ it('salva a chave apenas na sessão e valida com ela durante o intervalo institu
     await vi.waitFor(() => expect(document.querySelector('.estado-secao').textContent).toBe('Avaliado'));
     expect(fetch).toHaveBeenCalledOnce();
     expect(localStorage.getItem(CHAVE_INTERVALO)).toBe(String(reserva));
+});
+
+it('oculta o popup cinco segundos após a mensagem mais recente', () => {
+    vi.useFakeTimers();
+    try {
+        const { painel, informar } = criarNotificacao();
+        informar('Primeira mensagem');
+        vi.advanceTimersByTime(4999);
+        expect(painel.hidden).toBe(false);
+        informar('Segunda mensagem');
+        vi.advanceTimersByTime(4999);
+        expect(painel.hidden).toBe(false);
+        vi.advanceTimersByTime(1);
+        expect(painel.hidden).toBe(true);
+    } finally {
+        vi.useRealTimers();
+    }
+});
+
+it('orienta a atualizar o Worker quando ele não reconhece a operação de teste', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ codigo: 'entrada-invalida', consumida: false }, { status: 400 })));
+    await expect(testarConexao('https://api.example.com/validar', 'chave-ficticia', 'token'))
+        .resolves.toEqual({ erro: 'A API recusou o teste de conexão. Confira se o Worker publicado está atualizado.' });
 });
 
 it('envia somente após consentimento, salva o resultado, reaproveita e sinaliza edição', async () => {

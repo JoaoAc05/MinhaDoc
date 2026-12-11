@@ -24,7 +24,7 @@ export function iniciarAplicacao(raiz, configuracao = configuracaoValidacao) {
     let selecaoArquivo = 0;
     let chaveGemini = '';
     const obterChave = () => chaveGemini;
-    const { painel, informar } = criarNotificacao();
+    const { painel, informar, ocultar } = criarNotificacao();
     const avaliador = criarAvaliador(() => projeto, gravarProjeto, configuracao, obterChave, informar);
 
     function mostrarEstado(estado) {
@@ -178,6 +178,7 @@ export function iniciarAplicacao(raiz, configuracao = configuracaoValidacao) {
     exibir();
     return () => {
         selecaoArquivo++;
+        ocultar();
         chaveGemini = '';
         avaliador.encerrar();
         raiz.removeEventListener('input', gravarEdicao);

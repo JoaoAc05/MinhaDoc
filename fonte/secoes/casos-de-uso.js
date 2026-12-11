@@ -7,5 +7,5 @@ export default {
     orientacao: "Use UML e descreva atores, fluxo principal e alternativas relevantes.",
     exemplo: "No StockManager, o estoquista registra uma saída. Se a quantidade exceder o saldo, o sistema informa a restrição.",
     secaoPrincipal: "materiais-metodos",
-    ferramentas: ["Draw.io","PlantUML"],
+    ferramentas: ["Lucidchart", "Whimsical", "Draw.io"],
 };

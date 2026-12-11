@@ -102,9 +102,7 @@ legend { padding: 0; margin-bottom: .5rem; font-weight: 650; }
     position: fixed;
     z-index: 20;
     inset: auto 1rem 1rem auto;
-    display: flex;
-    align-items: flex-start;
-    gap: .75rem;
+    display: block;
     width: min(27rem, calc(100% - 2rem));
     padding: .9rem;
     border: 1px solid var(--borda);
@@ -116,7 +114,6 @@ legend { padding: 0; margin-bottom: .5rem; font-weight: 650; }
 }
 .notificacao[data-tipo="erro"] { border-inline-start-color: #a32b21; }
 .notificacao p { margin-top: .25rem; overflow-wrap: anywhere; }
-.notificacao button { margin-inline-start: auto; }
 .aviso-dialogo:not(:empty) {
     padding: .65rem .8rem;
     border-inline-start: .25rem solid var(--verde-escuro);

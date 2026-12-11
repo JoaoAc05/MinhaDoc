@@ -7,5 +7,5 @@ export default {
     orientacao: "Identifique entidades, atributos e relacionamentos. Inclua uma explicação breve sobre as cardinalidades.",
     exemplo: "No StockManager, um produto pode estar associado a várias movimentações de estoque.",
     secaoPrincipal: "materiais-metodos",
-    ferramentas: ["brModelo Web","dbdiagram.io"],
+    ferramentas: ["dbdiagram.io", "Miro"],
 };

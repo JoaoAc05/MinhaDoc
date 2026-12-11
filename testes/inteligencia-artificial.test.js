@@ -12,9 +12,9 @@ it('abre as cinco páginas informativas com menu e foco, sem carregar integraç�
     const paginas = [
         ['', 'Visão geral', 'Aprenda com a IA'],
         ['/aprendizagem', 'IA como apoio à aprendizagem', 'StockManager'],
-        ['/limitacoes-cuidados', 'Limitações e cuidados', 'conforme os critérios acadêmicos aplicáveis'],
+        ['/limitacoes-cuidados', 'Limitações e cuidados', 'Atenção: seu projeto poderá ser reprovado'],
         ['/prompts', 'Como elaborar bons prompts', 'Pergunta direcionada à aprendizagem'],
-        ['/documentacao', 'IA na documentação', 'O aluno aprimora.'],
+        ['/documentacao', 'IA na documentação', 'Você aprimora.'],
     ];
     try {
         const principais = () => raiz.querySelector('main');
@@ -33,7 +33,7 @@ it('abre as cinco páginas informativas com menu e foco, sem carregar integraç�
             expect(principais().querySelector('iframe, button, form, input, [download]')).toBeNull();
         }
         expect([...principais().querySelectorAll('a')].map(({ hash }) => hash))
-            .toEqual(['#/documentacao/identificacao', '#/pesquisa-cientifica']);
+            .toEqual(['#/documentacao/identificacao']);
         expect(buscar).not.toHaveBeenCalled();
     } finally {
         encerrar();

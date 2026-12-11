@@ -1,19 +1,28 @@
-import { botao, elemento } from './elementos.js';
+import { elemento } from './elementos.js';
+
+const DURACAO_NOTIFICACAO = 5000;
 
 export function criarNotificacao() {
     const texto = elemento('p', { class: 'mensagem-notificacao' });
     const titulo = elemento('strong');
-    const fechar = botao('Fechar', () => { painel.hidden = true; });
     const painel = elemento('aside', { class: 'notificacao', hidden: '', 'aria-label': 'Notificação' },
-        elemento('div', {}, titulo, texto), fechar);
+        titulo, texto);
+    let prazo;
+
+    function ocultar() {
+        window.clearTimeout(prazo);
+        painel.hidden = true;
+    }
 
     function informar(mensagem, tipo = 'aviso') {
+        window.clearTimeout(prazo);
         painel.dataset.tipo = tipo;
         titulo.textContent = { aviso: 'Aviso', erro: 'Atenção', sucesso: 'Concluído' }[tipo];
         texto.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
         painel.hidden = false;
         texto.textContent = mensagem;
+        prazo = window.setTimeout(ocultar, DURACAO_NOTIFICACAO);
     }
 
-    return { painel, informar };
+    return { painel, informar, ocultar };
 }

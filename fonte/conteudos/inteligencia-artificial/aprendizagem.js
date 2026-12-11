@@ -2,14 +2,14 @@ import { destaque, listaLeitura, paragrafo, secaoLeitura, tabelaLeitura } from '
 
 const areas = [
     ['Engenharia de software', 'Entender conceitos, metodologias e etapas de desenvolvimento.'],
-    ['Requisitos', 'Compreender requisitos funcionais e não funcionais.'],
-    ['Prototipação', 'Conhecer princípios de usabilidade e experiência do usuário.'],
-    ['Banco de dados', 'Entender relacionamentos, normalização e integridade dos dados.'],
     ['Arquitetura de software', 'Compreender padrões arquiteturais e suas características.'],
     ['Programação', 'Entender estruturas, algoritmos e conceitos de programação.'],
-    ['Testes', 'Compreender técnicas e estratégias de testes.'],
+    ['Prototipação', 'Conhecer princípios de usabilidade e experiência do usuário.'],
+    ['Requisitos', 'Compreender requisitos funcionais e não funcionais.'],    
+    ['Banco de dados', 'Entender relacionamentos, normalização e integridade dos dados.'],
     ['Segurança', 'Conhecer vulnerabilidades e princípios de proteção.'],
     ['Pesquisa científica', 'Esclarecer conceitos e identificar termos de pesquisa.'],
+    ['Documentação', 'Auxiliar com a busca de referências científicas.'],
 ];
 
 export const aprendizagem = {
