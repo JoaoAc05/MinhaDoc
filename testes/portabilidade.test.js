@@ -116,7 +116,7 @@ describe('Fluxo de arquivos na interface', () => {
     beforeEach(() => {
         localStorage.clear();
         localStorage.setItem(CHAVE_PROJETO, escreverProjeto(prepararProjeto()));
-        history.replaceState(null, '', '/');
+        history.replaceState(null, '', '/#/documentacao/identificacao');
         document.body.replaceChildren(document.createElement('div'));
         encerrar = iniciarAplicacao(document.body.firstElementChild);
     });

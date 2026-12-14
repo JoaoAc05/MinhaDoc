@@ -1,4 +1,5 @@
 import { elemento } from '../componentes/elementos.js';
+import { icone } from '../componentes/icones.js';
 
 export function secaoLeitura(titulo, ...conteudo) {
     return elemento('section', { class: 'painel secao-leitura' }, elemento('h2', {}, titulo), ...conteudo);
@@ -20,3 +21,6 @@ export function tabelaLeitura(titulo, colunas, linhas) {
 }
 
 export const destaque = (...conteudo) => elemento('p', { class: 'aviso' }, ...conteudo);
+export const exemploLeitura = (...conteudo) => elemento('p', { class: 'exemplo-leitura' }, ...conteudo);
+export const alertaLeitura = (...conteudo) => elemento('p', { class: 'aviso aviso-alerta' }, icone('alerta'),
+    elemento('span', {}, ...conteudo));

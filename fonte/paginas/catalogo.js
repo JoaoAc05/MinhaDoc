@@ -19,6 +19,7 @@ export const ferramentas = {
     Paint: 'https://paint.js.org/',
     Miro: 'https://miro.com/',
     Swagger: 'https://swagger.io/',
+    TinkerCad: 'https://www.tinkercad.com/',
 };
 
 export function listaLinks(nomes, catalogo) {

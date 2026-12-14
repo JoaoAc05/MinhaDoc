@@ -76,7 +76,7 @@ export function criarAvaliador(obterProjeto, salvar, { endereco, chaveSite } = c
             chave = obterChave();
             descricaoChave.textContent = chave ? 'Será usada sua chave Gemini.' : 'Será usada a chave institucional.';
             void dialogo.abrir();
-        }, { disabled: '' });
+        }, { disabled: '', class: 'botao-primario' });
         let atual = false;
         let verificando = false;
         let vazio;

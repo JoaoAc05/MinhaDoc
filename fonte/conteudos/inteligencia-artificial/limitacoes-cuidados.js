@@ -1,4 +1,5 @@
 import { elemento } from '../../componentes/elementos.js';
+import { icone } from '../../componentes/icones.js';
 import { paragrafo, secaoLeitura, tabelaLeitura } from '../../paginas/conteudo-leitura.js';
 
 export const limitacoesCuidados = {
@@ -24,9 +25,9 @@ export const limitacoesCuidados = {
                 elemento('div', { class: 'aviso' }, elemento('h3', {}, 'Possuir conhecimento técnico'),
                     paragrafo('O desenvolvedor compreende, explica, modifica, mantém e evolui o sistema com autonomia.'))),
             paragrafo('Um sistema que funciona, por si só, não demonstra que a equipe adquiriu as competências necessárias para desenvolvê-lo.')),
-        elemento('section', { class: 'painel secao-leitura aviso', 'aria-labelledby': 'alerta-dominio-tecnico' },
-            elemento('h2', { id: 'alerta-dominio-tecnico' },
-                elemento('span', { 'aria-hidden': 'true' }, '⚠ '), 'Atenção: seu projeto poderá ser reprovado'),
+        elemento('section', { class: 'painel secao-leitura aviso aviso-alerta', 'aria-labelledby': 'alerta-dominio-tecnico' },
+            elemento('h2', { id: 'alerta-dominio-tecnico', class: 'com-icone' },
+                icone('alerta'), 'Atenção: seu projeto poderá ser reprovado'),
             paragrafo('Durante a apresentação do Projeto Interdisciplinar, você deverá demonstrar domínio do produto, dos conhecimentos aplicados e das decisões da equipe. O uso inadequado de IA pode dificultar a explicação do sistema e a justificativa das escolhas tecnológicas.'),
             elemento('p', {}, elemento('strong', {}, 'A falta de domínio técnico e conceitual pode comprometer a avaliação e resultar em reprovação.')),
             paragrafo('Mesmo com um produto funcional e uma documentação bem apresentada, você precisa compreender o que escreveu, como o sistema funciona e como corrigir ou melhorar a solução. Isso inclui regras de negócio, tecnologias, banco de dados e arquitetura, quando pertinentes à etapa.')),

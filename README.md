@@ -1,6 +1,8 @@
 # MinhaDoc
 
-Guia dos Projetos Interdisciplinares de ADS da UNIFASIPE. A versão **0.7.0** inclui a página de Configuração, acessível pela engrenagem no menu principal.
+Guia dos Projetos Interdisciplinares de ADS da UNIFASIPE. A versão **0.8.0** prioriza notebooks, inclui painéis independentes na Documentação, busca na FAQ e download do modelo institucional em Ferramentas e materiais.
+
+O sumário e o apoio podem ser recolhidos pela barra da Documentação. **Concentração** recolhe os dois painéis para ampliar o editor. A partir de 1300 px, o layout abre as três colunas por padrão. Entre 1100 e 1299 px, o apoio começa recolhido. Abaixo de 1100 px, os painéis ficam disponíveis sob demanda. As preferências visuais dos painéis duram enquanto a página está aberta.
 
 ## Configuração
 
@@ -41,5 +43,5 @@ O projeto é salvo por origem do navegador. A estrutura JSON 2 inclui as avalia�
 
 Para ativar a avaliação, siga o [guia do GitHub Pages, Turnstile e Cloudflare Worker](./api/README.md). Consulte também o [contexto do projeto](./CONTEXTO.md) e o [histórico de versões](./HISTÓRICO.MD).
 
-As páginas de leitura incluem pesquisa científica, uso responsável de IA, ferramentas e FAQ. O material para tutor externo está em `public/materiais/instrucoes-academicas.md`. A logo do curso foi fornecida pelo responsável, e a imagem de estante foi gerada com ImageGen para uso como fundo decorativo. O modelo institucional revisado ainda precisa ser disponibilizado.
+As páginas de leitura incluem pesquisa científica, uso responsável de IA, ferramentas e FAQ. O material para tutor externo está em `public/materiais/instrucoes-academicas.md`. O DOCX institucional de 2026 fornecido pelo responsável está em `public/materiais/modelo-documentacao-2026.docx`. A logo do curso foi fornecida pelo responsável, e a imagem de estante foi gerada com ImageGen para uso como fundo decorativo. As fontes Inter e Libre Baskerville e os ícones lineares são locais. As licenças estão em `public/recursos/`.
 

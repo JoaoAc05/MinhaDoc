@@ -1,6 +1,6 @@
 import { elemento, linkExterno } from '../../componentes/elementos.js';
 import { fontesPesquisa } from '../../paginas/catalogo.js';
-import { destaque, listaLeitura, paragrafo, secaoLeitura } from '../../paginas/conteudo-leitura.js';
+import { alertaLeitura, listaLeitura, paragrafo, secaoLeitura } from '../../paginas/conteudo-leitura.js';
 
 function plataforma(nome, endereco, ...conteudo) {
     return secaoLeitura(nome, ...conteudo, elemento('p', {}, linkExterno('Acessar ' + nome, endereco)));
@@ -20,7 +20,7 @@ export const ondePesquisar = {
                 'Explore “Citado por” e “Artigos relacionados” para encontrar outros trabalhos.',
                 'Acesse a publicação original e confira os dados antes de citar.',
             ]),
-            destaque('Estar no Google Acadêmico não garante que o trabalho tenha passado por revisão por pares.')),
+            alertaLeitura('Estar no Google Acadêmico não garante que o trabalho tenha passado por revisão por pares.')),
         plataforma('SciELO', fontesPesquisa.SciELO,
             paragrafo('Biblioteca eletrônica de publicações científicas de acesso aberto, útil para encontrar estudos brasileiros e pesquisas sobre contextos sociais, econômicos e organizacionais.'),
             paragrafo('Pesquise pelo assunto, refine por idioma, ano ou outros filtros disponíveis e consulte o texto completo. Confira a relevância para o seu projeto.')),

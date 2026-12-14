@@ -5,5 +5,11 @@
     padding: .75rem 1rem;
 }
 .modelo-referencia h3 { margin-bottom: .35rem; }
+.secao-leitura blockquote.citacao-longa {
+    margin-inline-start: min(4cm, 14%);
+    max-width: 68ch;
+    font-size: .8125rem;
+    line-height: 1.2;
+}
 .leitura .links-pesquisa .sumario { padding: 0; }
 .links-pesquisa .sumario a { text-decoration: underline; }

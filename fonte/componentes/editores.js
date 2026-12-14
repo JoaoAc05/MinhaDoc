@@ -49,7 +49,7 @@ function editorLinhas(linhas, { criarLinha, desenharLinha, recipiente, nome }) {
                 linhas.splice(indice, 1);
                 desenhar(Math.min(indice, linhas.length - 1));
                 avisarAlteracao();
-            }, { 'aria-label': 'Remover ' + nome + ' ' + (indice + 1) });
+            }, { class: 'botao-destrutivo', 'aria-label': 'Remover ' + nome + ' ' + (indice + 1) });
             return desenharLinha(linha, indice, remover);
         }));
         adicionar.disabled = linhas.length >= LIMITE_LINHAS;

@@ -50,7 +50,7 @@ export const topicos = [
 ];
 
 export const secoes = [
-    { identificador: 'identificacao', titulo: 'Identificação do projeto' },
     orientacoesGerais,
+    { identificador: 'identificacao', titulo: 'Identificação do projeto' },
     ...topicos,
 ];

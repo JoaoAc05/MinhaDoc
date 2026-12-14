@@ -1,4 +1,4 @@
-import { destaque, listaLeitura, paragrafo, secaoLeitura, tabelaLeitura } from '../../paginas/conteudo-leitura.js';
+import { exemploLeitura, listaLeitura, paragrafo, secaoLeitura, tabelaLeitura } from '../../paginas/conteudo-leitura.js';
 
 const areas = [
     ['Engenharia de software', 'Entender conceitos, metodologias e etapas de desenvolvimento.'],
@@ -21,7 +21,7 @@ export const aprendizagem = {
             paragrafo('Priorize materiais didáticos, fontes confiáveis e o acompanhamento do mentor. Quando recorrer à IA, concentre a pergunta no conceito que você precisa entender.'),
             tabelaLeitura('Áreas e formas de estudar', ['Área', 'Apoio à compreensão'], areas)),
         secaoLeitura('Aprender VS delegar',
-            destaque('Exemplo fictício: StockManager, sistema de gerenciamento de estoque. Os pedidos de delegação ilustram condutas inadequadas.'),
+            exemploLeitura('Exemplo fictício: StockManager, sistema de gerenciamento de estoque. Os pedidos de delegação ilustram condutas inadequadas.'),
             tabelaLeitura('Exemplos do StockManager', ['Área', 'Delegação inadequada', 'Pergunta voltada à aprendizagem'], [
                 ['Requisitos', 'Crie todos os requisitos do meu sistema de estoque.', 'Qual é a diferença entre requisitos funcionais e não funcionais? Como posso identificá-los?'],
                 ['Banco de dados', 'Crie o DER do meu sistema de estoque.', 'Como funcionam os relacionamentos de um para muitos e muitos para muitos?'],

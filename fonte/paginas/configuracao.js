@@ -2,6 +2,7 @@ import { chaveGeminiValida, LIMITE_CHAVE_GEMINI } from '../../compartilhado/cont
 import { controlesArquivos } from '../componentes/arquivos-projeto.js';
 import { botao, elemento, linkExterno } from '../componentes/elementos.js';
 import { dialogoValidacao } from '../componentes/turnstile.js';
+import { icone } from '../componentes/icones.js';
 import { testarConexao } from '../servicos/validacao.js';
 
 export function mostrarConfiguracao({ obterChave, definirChave, configuracao, arquivos, limpar, ultimoBackup, informar }) {
@@ -46,7 +47,8 @@ export function mostrarConfiguracao({ obterChave, definirChave, configuracao, ar
         informar('Chave removida.', 'sucesso');
         atualizar();
     });
-    const testar = botao('Testar conexão com o Gemini', dialogo.abrir);
+    const testar = botao('Testar conexão com o Gemini', dialogo.abrir, { class: 'com-icone' });
+    testar.prepend(icone('teste'));
     dialogo.janela.addEventListener('close', () => testar.focus());
     const incluir = elemento('input', { type: 'checkbox' });
 
@@ -61,19 +63,25 @@ export function mostrarConfiguracao({ obterChave, definirChave, configuracao, ar
     }
     atualizar();
 
-    return elemento('article', { class: 'painel painel-configuracao' },
-        elemento('h1', { tabindex: '-1' }, 'Configuração'),
-        elemento('section', { class: 'grupo-configuracao' },
-            elemento('h2', {}, 'Chave do Gemini'),
+    const avancado = elemento('details', { class: 'configuracao-avancada' },
+        elemento('summary', { class: 'resumo-expansivel' }, icone('baixo'), 'Configurar chave própria'),
+        elemento('div', {},
             elemento('p', {}, 'A chave fica em memória até recarregar ou fechar a página. Com chave própria, o intervalo de cinco minutos não se aplica. A cota e a cobrança seguem o seu projeto no Google.'),
             elemento('label', { for: campo.id }, 'Minha chave do Gemini'), campo,
-            estado, elemento('div', { class: 'validacao' }, salvar, remover, testar), dialogo.janela,
+            elemento('div', { class: 'validacao' }, salvar, remover),
             elemento('p', {}, 'Abra o ', linkExterno('Google AI Studio', 'https://aistudio.google.com/apikey'),
-                ', selecione ou crie um projeto, gere uma chave da API e cole-a no campo acima.')),
-        elemento('section', { class: 'grupo-configuracao' },
-            elemento('h2', {}, 'Dados locais'),
-            elemento('p', {}, 'Exporte um backup antes de limpar o projeto e as avaliações deste navegador.'),
+                ', selecione ou crie um projeto, gere uma chave da API e cole-a no campo acima.')));
+
+    return elemento('article', { class: 'painel-configuracao' },
+        elemento('h1', { tabindex: '-1' }, 'Configuração'),
+        elemento('section', { class: 'painel grupo-configuracao' },
+            elemento('h2', {}, 'Serviço de validação'), estado, testar, avancado, dialogo.janela),
+        elemento('section', { class: 'painel grupo-configuracao' },
+            elemento('h2', {}, 'Armazenamento e backup'),
             ultimoBackup, elemento('label', { class: 'opcao-backup' }, incluir, 'Incluir minha chave criptografada no backup'),
-            controlesArquivos({ ...arquivos, exportar: () => arquivos.exportar(incluir.checked) }),
-            botao('Limpar dados locais', limpar)));
+            controlesArquivos({ ...arquivos, exportar: () => arquivos.exportar(incluir.checked) })),
+        elemento('section', { class: 'painel grupo-configuracao' },
+            elemento('h2', {}, 'Limpeza de dados'),
+            elemento('p', {}, 'Exporte um backup antes de limpar o projeto e as avaliações deste navegador.'),
+            botao('Limpar dados locais', limpar, { class: 'botao-destrutivo' })));
 }

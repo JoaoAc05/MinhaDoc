@@ -1,4 +1,5 @@
-import { cabecalho, menuLateral, painelLateral } from './componentes/navegacao.js';
+import { atualizarPreenchimento, cabecalho, menuLateral, painelLateral } from './componentes/navegacao.js';
+import { controlesPaineis } from './componentes/paineis.js';
 import { listaNavegacao } from './componentes/navegacao-local.js';
 import { controlesArquivos } from './componentes/arquivos-projeto.js';
 import { elemento } from './componentes/elementos.js';
@@ -26,6 +27,9 @@ export function iniciarAplicacao(raiz, configuracao = configuracaoValidacao) {
     const obterChave = () => chaveGemini;
     const { painel, informar, ocultar } = criarNotificacao();
     const avaliador = criarAvaliador(() => projeto, gravarProjeto, configuracao, obterChave, informar);
+    const preferenciasPaineis = {};
+    const capitulos = new Map();
+    let limparPaineis;
 
     function mostrarEstado(estado) {
         const aviso = raiz.querySelector('.estado-armazenamento');
@@ -38,8 +42,9 @@ export function iniciarAplicacao(raiz, configuracao = configuracaoValidacao) {
     }
 
     function gravarEdicao(evento) {
-        if (!evento.target.closest('main') || resolverRota(window.location.hash).configuracao) return;
+        if (!evento.target.closest('.documentacao')) return;
         gravarProjeto();
+        atualizarPreenchimento(raiz, projeto.conteudos);
         avaliador.atualizar();
     }
 
@@ -124,6 +129,8 @@ export function iniciarAplicacao(raiz, configuracao = configuracaoValidacao) {
     function exibir(moverFoco = false) {
         const rolagemSumario = raiz.querySelector('.lateral nav')?.scrollTop ?? 0;
         const rota = resolverRota(window.location.hash);
+        limparPaineis?.();
+        limparPaineis = undefined;
         avaliador.fecharTela();
         const arquivos = { importar, exportar, estado: MENSAGENS[armazenamento.obterEstado()] };
         const pagina = rota.configuracao ? mostrarConfiguracao({
@@ -141,12 +148,20 @@ export function iniciarAplicacao(raiz, configuracao = configuracaoValidacao) {
 
         const lateral = rota.configuracao ? undefined : rota.grupo
             ? painelLateral(rota.grupo.titulo, listaNavegacao(rota.grupo.paginas, rota.grupo.rota, rota.pagina))
-            : menuLateral(rota.secao, controlesArquivos({ ...arquivos, exportar: () => exportar() }));
-        const estrutura = rota.grupo ? 'estrutura estrutura-guia'
-            : rota.secao ? 'estrutura' : 'estrutura estrutura-leitura';
+            : rota.secao ? menuLateral(rota.secao, controlesArquivos({ ...arquivos, exportar: () => exportar() }),
+                projeto.conteudos, capitulos) : undefined;
+        const classe = rota.grupo ? 'estrutura estrutura-guia'
+            : rota.secao ? 'estrutura estrutura-documentacao' : 'estrutura estrutura-leitura';
+        const estrutura = elemento('div', { class: classe }, ...(lateral ? [lateral] : []), principal);
+        if (lateral) {
+            const apoio = pagina.querySelector('.apoio-documentacao');
+            const { controles, limpar } = controlesPaineis(estrutura, lateral, apoio, preferenciasPaineis,
+                Boolean(pagina.querySelector('#titulo-editor')));
+            estrutura.prepend(controles);
+            limparPaineis = limpar;
+        }
         raiz.replaceChildren(atalho, cabecalho(rota),
-            elemento('div', { class: estrutura }, ...(lateral ? [lateral] : []), principal),
-            elemento('footer', {}, 'MinhaDoc 0.7 · Análise e Desenvolvimento de Sistemas'), painel);
+            estrutura, elemento('footer', {}, 'MinhaDoc 0.8 · Análise e Desenvolvimento de Sistemas'), painel);
         const sumario = lateral?.querySelector('nav');
         if (sumario) sumario.scrollTop = rolagemSumario;
         const ativo = sumario?.querySelector('[aria-current]');
@@ -178,6 +193,7 @@ export function iniciarAplicacao(raiz, configuracao = configuracaoValidacao) {
     exibir();
     return () => {
         selecaoArquivo++;
+        limparPaineis?.();
         ocultar();
         chaveGemini = '';
         avaliador.encerrar();

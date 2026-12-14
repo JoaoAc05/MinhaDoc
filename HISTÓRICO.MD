@@ -7,3 +7,4 @@
 - **0.5.0** · 01/12/2026 05:25 (UTC−04:00) · **Codex** · Documentação com painel de apoio, orientações revisadas e navegação entre tópicos.
 - **0.6.0** · 11/12/2026 11:04 (UTC−04:00) · **Codex** · Validação por IA confirmada em produção pelo usuário. Feedback anterior oculto durante nova avaliação e favicon corrigido para o GitHub Pages.
 - **0.7.0** · 11/12/2026 11:33 (UTC−04:00) · **Codex** · Configuração por engrenagem, chave Gemini própria, teste de conexão, backup criptografado e gestão dos dados locais. Validação local concluída, publicação pendente.
+- **0.8.0** · 14/12/2026 07:55 (UTC−04:00) · **Codex** · Interface para notebooks, painéis recolhíveis, Configuração reorganizada, busca na FAQ e download do modelo institucional. Responsividade e regressão verificadas localmente.

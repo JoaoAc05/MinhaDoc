@@ -46,7 +46,7 @@ describe('Documentação', () => {
     it('mantém a ordem, a numeração e as modalidades oficiais', () => {
         const links = [...document.querySelectorAll('.sumario a')];
         expect(links.map((link) => link.getAttribute('href'))).toEqual(
-            ['identificacao', 'orientacoes-gerais', ...ORDEM_OFICIAL].map(rotaSecao));
+            ['orientacoes-gerais', 'identificacao', ...ORDEM_OFICIAL].map(rotaSecao));
         expect(topicos.map(({ numero }) => numero)).toEqual([
             '', '', '1', '1.1', '1.2', '1.2.1', '1.2.2', '2', '2.1', '2.2',
             '3', '3.1', '3.2', '3.2.1', '3.2.2', '3.3', '3.4', '3.5', '3.6', '4', '5', '6', '',
@@ -75,34 +75,42 @@ describe('Documentação', () => {
         }
     });
 
-    it('mostra os destinos, aplica o vídeo de demonstração e dá prioridade ao vídeo próprio', () => {
+    it('exibe os blocos de navegação e mantém os vizinhos imediatos acessíveis', () => {
+        const numeros = () => [...principal().querySelectorAll('.paginacao-numeros li')].map((item) => item.textContent);
         expect(principal().querySelector('.paginacao-anterior[aria-disabled="true"]')).not.toBeNull();
-        expect(principal().querySelector('.paginacao-proximo').hash).toBe(rotaSecao('orientacoes-gerais'));
+        expect(principal().querySelector('.paginacao-proximo').hash).toBe(rotaSecao('identificacao'));
         expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('1');
-        expect(principal().querySelector('.paginacao-numeros').textContent).toBe('123…2425');
+        expect(numeros()).toEqual(['1', '2', '3', '4', '5', '…', '25']);
         mudarPara('resumo');
-        expect([...principal().querySelectorAll('.paginacao-numeros li')].map((item) => item.textContent))
-            .toEqual(['2', '3', '4', '…', '24', '25']);
         expect(principal().querySelector('.paginacao-numeros a[title="Palavras-chave"]').hash)
             .toBe(rotaSecao('palavras-chave'));
+        mudarPara('palavras-chave');
+        expect(numeros()).toEqual(['1', '2', '3', '4', '5', '…', '25']);
+        mudarPara('introducao');
+        expect(numeros()).toEqual(['1', '…', '4', '5', '6', '…', '25']);
+        mudarPara('arquitetura-software');
+        expect(numeros()).toEqual(['1', '…', '20', '21', '22', '…', '25']);
+        mudarPara('resultados-discussao');
+        expect(numeros()).toEqual(['1', '…', '21', '22', '23', '24', '25']);
+        mudarPara('referencias-bibliograficas');
+        expect(principal().querySelector('.paginacao-proximo[aria-disabled="true"]')).not.toBeNull();
+        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('25');
+        expect(numeros()).toEqual(['1', '…', '21', '22', '23', '24', '25']);
+        mudarPara('consideracoes-finais');
+        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('24');
+        expect(principal().querySelector('.paginacao-numeros a[aria-label^="Página 23"]').hash)
+            .toBe(rotaSecao('perspectivas-futuras'));
+    });
+
+    it('aplica o vídeo de demonstração e dá prioridade ao vídeo próprio', () => {
+        mudarPara('resumo');
         expect(principal().querySelector('.material-apoio iframe')).not.toBeNull();
         mudarPara('justificativa');
-        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('6');
-        expect([...principal().querySelectorAll('.paginacao-numeros li')].map((item) => item.textContent))
-            .toEqual(['5', '6', '7', '…', '24', '25']);
         expect(principal().querySelector('.material-apoio').textContent).toContain('Vídeo de demonstração');
         const justificativa = topicos.find(({ identificador }) => identificador === 'justificativa');
         const semDemonstracao = apoioDocumentacao(justificativa, null);
         expect(semDemonstracao.querySelector('.material-apoio a').hash).toBe(rotaSecao('introducao'));
         expect(semDemonstracao.querySelector('iframe')).toBeNull();
-        mudarPara('referencias-bibliograficas');
-        expect(principal().querySelector('.paginacao-proximo[aria-disabled="true"]')).not.toBeNull();
-        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('25');
-        expect(principal().querySelector('.paginacao-numeros').textContent).toBe('2122232425');
-        mudarPara('consideracoes-finais');
-        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('24');
-        expect(principal().querySelector('.paginacao-numeros a[aria-label^="Página 23"]').hash)
-            .toBe(rotaSecao('perspectivas-futuras'));
 
         const resumo = topicos.find(({ identificador }) => identificador === 'resumo');
         const painel = apoioDocumentacao({ ...resumo, video: { identificadorYoutube: 'abc-ABC_012' } });
@@ -110,6 +118,32 @@ describe('Documentação', () => {
             .toBe('https://www.youtube-nocookie.com/embed/abc-ABC_012');
         expect(painel.querySelector('dialog iframe')).toBeNull();
         expect(painel.textContent).not.toContain('Vídeo de demonstração');
+    });
+
+    it('expande ancestrais, reflete preenchimento e recolhe painéis sem recriar o editor', () => {
+        mudarPara('introducao');
+        const capitulo = document.querySelector('[aria-controls="capitulo-introducao"]');
+        capitulo.click();
+        expect(capitulo.getAttribute('aria-expanded')).toBe('false');
+        mudarPara('objetivos-especificos');
+        expect(document.querySelector('[aria-controls="capitulo-introducao"]').getAttribute('aria-expanded')).toBe('true');
+        mudarPara('introducao');
+        const editor = principal().querySelector('textarea');
+        const indicador = document.querySelector('[data-secao="introducao"]');
+        expect(indicador.title).toBe('Sem conteúdo');
+        preencher(editor, 'Texto preservado');
+        expect(indicador.title).toBe('Com conteúdo');
+        const concentrar = [...document.querySelectorAll('.controles-paineis button')]
+            .find((controle) => controle.textContent === 'Concentração');
+        concentrar.click();
+        expect(document.querySelector('#painel-sumario').hidden).toBe(true);
+        expect(document.querySelector('#painel-apoio').hidden).toBe(true);
+        expect(principal().querySelector('textarea')).toBe(editor);
+        expect(editor.value).toBe('Texto preservado');
+        document.querySelector('[aria-controls="painel-apoio"]').click();
+        expect(document.querySelector('#painel-apoio').hidden).toBe(false);
+        expect(document.querySelector('#painel-sumario').hidden).toBe(true);
+        expect(concentrar.getAttribute('aria-pressed')).toBe('false');
     });
 
     it('restaura texto da sessão, atualiza a contagem e mantém conteúdo como dado', () => {
@@ -145,6 +179,7 @@ describe('Documentação', () => {
     });
 
     it('preserva identificação durante a navegação e restaura em uma nova sessão', () => {
+        mudarPara('identificacao');
         const titulo = () => principal().querySelector('label input');
         preencher(titulo(), 'Estoque');
         principal().querySelector('fieldset button').click();
@@ -193,7 +228,7 @@ describe('Documentação', () => {
             mudarFragmento('#/' + id);
             expect(principal().querySelector('h1').textContent).toBe(resolverRota('#/' + id).pagina.titulo);
         }
-        expect(resolverRota('#/desconhecida').secao.identificador).toBe('identificacao');
+        expect(resolverRota('#/desconhecida').secao.identificador).toBe('orientacoes-gerais');
     });
 });
 
