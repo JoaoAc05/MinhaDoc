@@ -8,7 +8,7 @@ export function pedirSenha({ exportando, executar }) {
         const aviso = elemento('p', { class: 'aviso-dialogo', role: 'alert' });
         const confirmar = elemento('button', { type: 'submit' }, exportando ? 'Proteger e exportar' : 'Desbloquear');
         const cancelar = botao(exportando ? 'Cancelar' : 'Importar só o projeto', () => janela.close());
-        const formulario = elemento('form', {},
+        const formulario = elemento('form', { class: 'formulario-senha-backup' },
             elemento('label', {}, 'Senha do backup', senha), aviso,
             elemento('div', { class: 'validacao' }, cancelar, confirmar));
         const janela = elemento('dialog', { 'aria-labelledby': titulo.id }, titulo,

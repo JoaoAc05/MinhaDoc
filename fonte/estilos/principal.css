@@ -160,6 +160,7 @@ p.aviso-alerta { display: flex; align-items: flex-start; gap: .55rem; }
     box-shadow: 0 .4rem 1.5rem rgb(0 0 0 / 18%);
 }
 .notificacao[data-tipo="erro"] { border-inline-start-color: #a32b21; }
+.notificacao[data-tipo="sucesso"] { background: var(--verde-claro); color: var(--verde-escuro); border-inline-start-color: var(--verde-interacao); }
 .notificacao p { margin-top: .25rem; overflow-wrap: anywhere; }
 .aviso-dialogo:not(:empty) {
     padding: .65rem .8rem;
@@ -221,6 +222,7 @@ details[open] > .resumo-expansivel .icone { transform: none; }
 dialog { max-width: min(34rem, calc(100% - 2rem)); padding: var(--espaco-cartao); border: 1px solid var(--borda); border-radius: var(--raio-cartao); color: var(--grafite); }
 dialog::backdrop { background: rgb(0 0 0 / 52%); }
 dialog > * + * { margin-top: .75rem; }
+.formulario-senha-backup .validacao { margin-top: 1rem; }
 footer { padding-block: 1.5rem; }
 
 @media (min-width: 90rem) {
