@@ -3,7 +3,7 @@ import { destaque, paragrafo, secaoLeitura, tabelaLeitura } from '../../paginas/
 
 const videoaula = {
     titulo: 'Inteligência artificial e responsabilidade acadêmica',
-    video: { identificadorYoutube: null },
+    video: { identificadorYoutube: 'npzxmDLJhoU' },
 };
 
 export const visaoGeral = {

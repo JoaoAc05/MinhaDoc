@@ -30,7 +30,10 @@ it('abre as cinco páginas informativas com menu e foco, sem carregar integraç�
             expect(principais().textContent).toContain(trecho);
             expect(raiz.querySelector('.lateral [aria-current="page"]').hash).toBe(prefixo + caminho);
             expect(document.activeElement).toBe(principais().querySelector('h1'));
-            expect(principais().querySelector('iframe, button, form, input, [download]')).toBeNull();
+            expect(principais().querySelector('button, form, input, [download]')).toBeNull();
+            const video = principais().querySelector('iframe');
+            if (caminho) expect(video).toBeNull();
+            else expect(video?.src).toBe('https://www.youtube-nocookie.com/embed/npzxmDLJhoU');
         }
         expect([...principais().querySelectorAll('a')].map(({ hash }) => hash))
             .toEqual(['#/documentacao/identificacao']);

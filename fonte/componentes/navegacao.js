@@ -19,7 +19,7 @@ export function cabecalho(rota) {
     links.push(
         elemento('a', { href: '#/configuracao', 'aria-label': 'Configuração', title: 'Configuração',
             class: 'icone-configuracao', ...(rota.configuracao ? { 'aria-current': 'page' } : {}) },
-        icone('configuracao')));
+        '⚙️'));
     const menu = elemento('nav', { id: 'menu-principal', class: 'navegacao-superior', 'aria-label': 'Navegação principal' }, ...links);
     const alternar = botao('Menu', () => definirMenu(!cabecalho.hasAttribute('data-menu-aberto')), {
         class: 'alternar-navegacao com-icone', 'aria-expanded': 'false', 'aria-controls': menu.id,
