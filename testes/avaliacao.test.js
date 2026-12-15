@@ -5,7 +5,7 @@ import { criarNotificacao } from '../fonte/componentes/notificacao.js';
 import { criarProjeto } from '../fonte/estado/projeto.js';
 import { lerProjeto, escreverProjeto } from '../fonte/servicos/formato-projeto.js';
 import { CHAVE_INTERVALO, criarIntervalo, testarConexao } from '../fonte/servicos/validacao.js';
-import { identificarConteudo, VERSAO_CRITERIOS } from '../compartilhado/contrato.js';
+import { identificarConteudo, situacaoAvaliacao, VERSAO_CRITERIOS } from '../compartilhado/contrato.js';
 import { dadosExemplo } from './avaliacao-exemplo.js';
 
 let encerrar;
@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 function resultado(identificadorConteudo) {
-    return { pontuacao: 78, situacao: 'adequado', dados: dadosExemplo, identificadorConteudo,
+    return { pontuacao: 78, situacao: situacaoAvaliacao(78), dados: dadosExemplo, identificadorConteudo,
         dataValidacao: '2026-11-29T20:00:00.000Z', versaoCriterios: VERSAO_CRITERIOS };
 }
 
@@ -43,6 +43,10 @@ it('migra backups 0.2 e preserva avaliações válidas no novo formato', async (
     expect(lerProjeto(JSON.stringify(legado))).toEqual(projeto);
     projeto.validacoes.resumo = resultado('a'.repeat(64));
     expect(lerProjeto(escreverProjeto(projeto))).toEqual(projeto);
+    const versaoDois = JSON.parse(escreverProjeto(projeto));
+    versaoDois.versaoEstrutura = 2;
+    versaoDois.secoes.resumo.validacao.situacao = 'adequado';
+    expect(lerProjeto(JSON.stringify(versaoDois))).toEqual(projeto);
 });
 
 it('persiste intervalo separado, libera apenas a reserva atual e expira após 300 segundos', () => {
@@ -79,6 +83,7 @@ it('salva a chave apenas na sessão e valida com ela durante o intervalo institu
     document.querySelector('#chave-gemini').value = chave;
     salvarChave.click();
     expect(notificacao.dataset.tipo).toBe('sucesso');
+    expect(salvarChave.hidden).toBe(true);
     expect(document.querySelector('#chave-gemini').value).toBe('');
     expect(JSON.stringify(localStorage)).not.toContain(chave);
     history.replaceState(null, '', '/#/documentacao/resumo');

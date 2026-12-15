@@ -5,6 +5,6 @@ export default {
     tipo: "texto",
     descricao: "Descreva como as necessidades do sistema foram identificadas e analisadas.",
     orientacao: "Explique o método, incluindo entrevistas quando aplicáveis, e mostre como as observações foram convertidas em requisitos.",
-    exemplo: "Uma entrevista sobre diferenças de saldo pode levar à exigência de registrar a data de cada movimentação.",
+    exemplo: "Em uma entrevista simulada, o gerente relatou que conseguia identificar o produto com saldo divergente, mas não sabia quando ele havia sido retirado. A equipe registrou essa necessidade e a converteu no requisito de armazenar a data de cada saída e exibi-la no histórico. Para conferir o requisito, simulou uma retirada e verificou se a data aparecia na consulta.",
     secaoPrincipal: "materiais-metodos",
 };

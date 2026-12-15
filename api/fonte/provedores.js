@@ -1,6 +1,7 @@
 import { ACAO_TURNSTILE, dadosAvaliacaoValidos, identificarConteudo, situacaoAvaliacao,
     VERSAO_CRITERIOS } from '../../compartilhado/contrato.js';
 import { FalhaHttp, lerJsonLimitado } from './http.js';
+import { aplicarRegras } from './criterios/regras.js';
 
 const INSTRUCAO = [
     'Você é tutor acadêmico de Projetos Interdisciplinares de ADS.',
@@ -121,7 +122,8 @@ export async function avaliarComGemini(consulta, rubrica, modelo, chave, requisi
     const notas = new Map(dados.criterios.map((criterio) => [criterio.id, criterio]));
     if (dados.criterios.length !== rubrica.length || !rubrica.every(({ id }) => notas.has(id))) throw invalida;
     dados.criterios = rubrica.map(({ id }) => notas.get(id));
-    const pontuacao = Math.round(rubrica.reduce((total, { id, peso }) => total + notas.get(id).pontuacao * peso, 0) / 100);
+    const ponderada = Math.round(rubrica.reduce((total, { id, peso }) => total + notas.get(id).pontuacao * peso, 0) / 100);
+    const pontuacao = aplicarRegras(consulta, dados, ponderada);
     return {
         pontuacao, situacao: situacaoAvaliacao(pontuacao), dados,
         identificadorConteudo: await identificarConteudo(consulta),

@@ -1,5 +1,8 @@
 .abertura-documentacao { display: grid; gap: .4rem; }
 .conteudo-documentacao, .apoio-documentacao { min-width: 0; }
+.texto-exemplo-documentacao { white-space: pre-line; }
+.exemplo-visual { display: grid; gap: .5rem; margin: 0; max-width: 35rem; }
+.exemplo-visual img { display: block; width: 100%; height: auto; }
 .painel.apoio-documentacao { padding: 1rem; align-self: start; }
 .apoio-documentacao > button { justify-self: start; font-size: .9rem; }
 .material-apoio { display: grid; gap: .55rem; border-top: 1px solid var(--borda); padding-top: .8rem; }

@@ -2,7 +2,7 @@ import { botao, elemento } from './elementos.js';
 
 export function modalInformativo(secao) {
     const exemplo = secao.exemplo
-        ? [elemento('h3', {}, 'Exemplo fictício · StockManager'), elemento('p', {}, secao.exemplo)]
+        ? [elemento('h3', {}, 'Exemplo fictício · StockManager'), elemento('p', { class: 'texto-exemplo-documentacao' }, secao.exemplo)]
         : [];
     const fechar = botao('Fechar', () => janela.close(), { autofocus: '' });
     const janela = elemento('dialog', { 'aria-labelledby': 'titulo-modal' },

@@ -9,5 +9,4 @@ export default {
         'Revise a coerência entre objetivos, desenvolvimento e resultados. Confira as fontes antes da entrega.',
         'Exporte um backup JSON para preservar uma cópia do trabalho.',
     ],
-    video: { identificadorYoutube: null },
 };

@@ -5,6 +5,6 @@ export default {
     tipo: "texto",
     descricao: "Explique como a equipe desenvolverá o software.",
     orientacao: "Relacione etapas, práticas e entregas ao andamento real do projeto.",
-    exemplo: "A equipe pode implementar primeiro a consulta de saldo e, na etapa seguinte, testar o registro de entradas e saídas.",
+    exemplo: "A equipe organizou o desenvolvimento em três etapas. Na primeira, desenhou o fluxo de retirada e definiu critérios de aceitação. Na segunda, implementou a consulta de saldo e o registro de saída. Na terceira, executou os cenários de teste e anotou, para cada um, o resultado esperado, o resultado observado e o ajuste necessário.",
     secaoPrincipal: "materiais-metodos",
 };

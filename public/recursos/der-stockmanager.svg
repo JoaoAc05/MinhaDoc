@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 230" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Diagrama de entidade e relacionamento do StockManager</title>
+  <desc id="descricao">Cada movimentação pertence a um produto. Um produto pode ter zero ou várias movimentações. A chave estrangeira id_produto em Movimentação referencia a chave primária do Produto.</desc>
+  <rect width="560" height="230" rx="12" fill="#f7f8f5"/>
+  <g stroke="#026b36" stroke-width="2" fill="#fff">
+    <rect x="20" y="27" width="173" height="152" rx="7"/>
+    <rect x="329" y="27" width="211" height="174" rx="7"/>
+    <path d="M20 63h173m136 0h211M193 113h136" fill="none"/>
+  </g>
+  <g fill="#123529" font-family="system-ui,sans-serif" font-size="16">
+    <text x="34" y="51" font-weight="700">Produto</text>
+    <text x="343" y="51" font-weight="700">Movimentação</text>
+    <text x="34" y="88">PK · id_produto</text>
+    <text x="34" y="115">nome</text>
+    <text x="34" y="142">saldo</text>
+    <text x="343" y="88">PK · id_movimentacao</text>
+    <text x="343" y="115">FK · id_produto</text>
+    <text x="343" y="142">quantidade</text>
+    <text x="343" y="169">data</text>
+    <text x="204" y="101" font-weight="700">1</text>
+    <text x="275" y="101" font-weight="700">0..*</text>
+    <text x="260" y="139" text-anchor="middle">registra</text>
+  </g>
+</svg>

@@ -11,15 +11,25 @@ function mostrarEditor(secao, conteudos) {
     const valor = conteudos[identificador];
     if (tipo === 'lista') return editorLista(valor);
     if (tipo === 'tabela') return editorTabela(valor, colunas);
-    return editorTexto(valor, (texto) => { conteudos[identificador] = texto; });
+    return editorTexto(valor, (texto) => { conteudos[identificador] = texto; }, secao.limiteTexto);
+}
+
+function mostrarExemploVisual({ arquivo, alternativa, legenda }) {
+    return elemento('figure', { class: 'exemplo-visual' },
+        elemento('img', { src: import.meta.env.BASE_URL + 'recursos/' + arquivo, alt: alternativa, loading: 'lazy' }),
+        elemento('figcaption', { class: 'texto-secundario' }, legenda));
 }
 
 function mostrarConteudo(secao, projeto, avaliador) {
     if (secao.identificador === 'identificacao') return mostrarIdentificacao(projeto.identificacao);
     if (secao.tipo === 'orientacao') {
         return secaoLeitura('Exemplo fictício · StockManager',
-            elemento('p', {}, secao.exemplo),
+            elemento('p', { class: 'texto-exemplo-documentacao' }, secao.exemplo),
+            ...(secao.exemploVisual ? [mostrarExemploVisual(secao.exemploVisual)] : []),
             elemento('p', { class: 'aviso' }, 'Confirme com o mentor a aplicabilidade e apresente o material para avaliação.'),
+            ...(secao.identificador === 'referencias-bibliograficas'
+                ? [elemento('p', {}, elemento('a', { href: '#/pesquisa-cientifica/citacoes-referencias' },
+                    'Consulte como elaborar as referências bibliográficas'))] : []),
             listaLinks(secao.ferramentas, ferramentas));
     }
     if (secao.tipo) {

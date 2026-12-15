@@ -22,11 +22,25 @@ describe('Formato versionado', () => {
         const projeto = prepararProjeto();
         const texto = escreverProjeto(projeto);
         const dados = JSON.parse(texto);
-        expect(dados.versaoEstrutura).toBe(2);
+        expect(dados.versaoEstrutura).toBe(3);
         expect(dados.versaoModelo).toBe('2026');
         expect(dados.projeto.orientador).toBe('Mentoria');
         expect(dados.secoes.der).toBeUndefined();
         expect(await importarProjeto({ size: texto.length, text: async () => texto })).toEqual(projeto);
+    });
+
+    it('migra o comparativo salvo como tabela para texto sem perder as evidências', () => {
+        const dados = JSON.parse(escreverProjeto(prepararProjeto()));
+        dados.versaoEstrutura = 2;
+        dados.secoes['comparativo-tecnologias'].conteudo = [
+            { tecnologia: 'PostgreSQL', criterio: 'Transações', evidencia: 'Documentação oficial' },
+            { tecnologia: 'SQLite', criterio: 'Transações', evidencia: 'Manual de referência' },
+        ];
+        const migrado = lerProjeto(JSON.stringify(dados));
+        expect(migrado.conteudos['comparativo-tecnologias']).toBe(
+            'Tecnologia: PostgreSQL\nCritério: Transações\nEvidência: Documentação oficial\n\n'
+            + 'Tecnologia: SQLite\nCritério: Transações\nEvidência: Manual de referência');
+        expect(lerProjeto(escreverProjeto(migrado))).toEqual(migrado);
     });
 
     it('rejeita arquivos excessivos sem leitura e JSON malformado', async () => {
@@ -40,7 +54,7 @@ describe('Formato versionado', () => {
         const texto = escreverProjeto(prepararProjeto());
         const alteracoes = [
             (dados) => { dados.aplicacao = 'Outra'; },
-            (dados) => { dados.versaoEstrutura = 3; },
+            (dados) => { dados.versaoEstrutura = 4; },
             (dados) => { dados.versaoModelo = '2025'; },
             (dados) => { delete dados.projeto.titulo; },
             (dados) => { dados.projeto.integrantes = Array(LIMITE_LINHAS + 1).fill('Ana'); },

@@ -1,4 +1,6 @@
-export const VERSAO_CRITERIOS = 1;
+export const VERSAO_CRITERIOS = 3;
+export const contarPalavras = (texto) => texto.match(/\S+/gu)?.length ?? 0;
+export const FAIXA_PALAVRAS_RESUMO = { minimo: 200, maximo: 300 };
 export const ACAO_TURNSTILE = 'validar_secao';
 export const ETAPAS = ['', 'I', 'II', 'III', 'IV'];
 export const LIMITE_CORPO = 384 * 1024;
@@ -37,10 +39,10 @@ export function dadosAvaliacaoValidos(valor) {
 }
 
 export function situacaoAvaliacao(pontuacao) {
-    if (pontuacao >= 85) return 'muito adequado';
-    if (pontuacao >= 70) return 'adequado';
-    if (pontuacao >= 40) return 'necessita melhorias';
-    return 'insuficiente';
+    if (pontuacao >= 85) return 'Muito adequado';
+    if (pontuacao >= 70) return 'Adequado';
+    if (pontuacao >= 40) return 'Necessita de melhorias';
+    return 'Insuficiente';
 }
 
 export function avaliacaoValida(valor) {

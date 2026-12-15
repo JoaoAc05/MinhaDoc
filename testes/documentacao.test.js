@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { iniciarAplicacao } from '../fonte/principal.js';
 import { resolverRota, rotaSecao } from '../fonte/rotas.js';
 import { topicos } from '../fonte/secoes/indice.js';
-import { VIDEO_DEMONSTRACAO } from '../fonte/secoes/videos-documentacao.js';
+import { VIDEO_DEMONSTRACAO, VIDEOS_DOCUMENTACAO } from '../fonte/secoes/videos-documentacao.js';
 import { contarTexto } from '../fonte/componentes/editores.js';
 import { apoioDocumentacao } from '../fonte/componentes/apoio-documentacao.js';
 import { enderecoVideo } from '../fonte/componentes/reprodutor-video.js';
@@ -51,11 +51,11 @@ describe('Documentação', () => {
             '', '', '1', '1.1', '1.2', '1.2.1', '1.2.2', '2', '2.1', '2.2',
             '3', '3.1', '3.2', '3.2.1', '3.2.2', '3.3', '3.4', '3.5', '3.6', '4', '5', '6', '',
         ]);
-        expect(topicos.filter(({ tipo }) => tipo === 'texto')).toHaveLength(14);
+        expect(topicos.filter(({ tipo }) => tipo === 'texto')).toHaveLength(15);
         expect(topicos.filter(({ tipo }) => tipo === 'lista').map(({ identificador }) => identificador))
             .toEqual(['palavras-chave', 'objetivos-especificos']);
         expect(topicos.filter(({ tipo }) => tipo === 'tabela').map(({ identificador }) => identificador))
-            .toEqual(['comparativo-tecnologias', 'requisitos-funcionais', 'requisitos-nao-funcionais']);
+            .toEqual(['requisitos-funcionais', 'requisitos-nao-funcionais']);
         expect(topicos.filter(({ tipo }) => tipo === 'orientacao')).toHaveLength(4);
         for (const secao of topicos) {
             mudarPara(secao.identificador);
@@ -63,9 +63,10 @@ describe('Documentação', () => {
             expect(principal().querySelector('dialog p').textContent).toBe(secao.orientacao);
             expect(principal().querySelector('.apoio-documentacao > .orientacao-principal').textContent)
                 .toBe(secao.orientacao);
-            expect(principal().querySelector('.apoio-documentacao iframe').src)
-                .toBe('https://www.youtube-nocookie.com/embed/' + VIDEO_DEMONSTRACAO);
-            expect(principal().querySelectorAll('iframe')).toHaveLength(1);
+            const endereco = enderecoVideo(VIDEOS_DOCUMENTACAO[secao.identificador] ?? VIDEO_DEMONSTRACAO);
+            const video = principal().querySelector('.apoio-documentacao iframe');
+            expect(video?.src ?? null).toBe(endereco);
+            expect(principal().querySelectorAll('iframe')).toHaveLength(endereco ? 1 : 0);
             if (secao.tipo === 'orientacao') {
                 expect(principal().querySelector('textarea, input, table, button:disabled')).toBeNull();
             }
@@ -96,6 +97,7 @@ describe('Documentação', () => {
         expect(principal().querySelector('.paginacao-proximo[aria-disabled="true"]')).not.toBeNull();
         expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('25');
         expect(numeros()).toEqual(['1', '…', '21', '22', '23', '24', '25']);
+        expect(principal().querySelector('a[href="#/pesquisa-cientifica/citacoes-referencias"]')).not.toBeNull();
         mudarPara('consideracoes-finais');
         expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('24');
         expect(principal().querySelector('.paginacao-numeros a[aria-label^="Página 23"]').hash)
@@ -104,20 +106,32 @@ describe('Documentação', () => {
 
     it('aplica o vídeo de demonstração e dá prioridade ao vídeo próprio', () => {
         mudarPara('resumo');
-        expect(principal().querySelector('.material-apoio iframe')).not.toBeNull();
         mudarPara('justificativa');
-        expect(principal().querySelector('.material-apoio').textContent).toContain('Vídeo de demonstração');
         const justificativa = topicos.find(({ identificador }) => identificador === 'justificativa');
-        const semDemonstracao = apoioDocumentacao(justificativa, null);
-        expect(semDemonstracao.querySelector('.material-apoio a').hash).toBe(rotaSecao('introducao'));
+        const comDemonstracao = apoioDocumentacao(justificativa, { justificativa: null });
+        expect(comDemonstracao.querySelector('iframe')?.src ?? null).toBe(enderecoVideo(VIDEO_DEMONSTRACAO));
+        const semDemonstracao = apoioDocumentacao(justificativa, {});
         expect(semDemonstracao.querySelector('iframe')).toBeNull();
 
         const resumo = topicos.find(({ identificador }) => identificador === 'resumo');
-        const painel = apoioDocumentacao({ ...resumo, video: { identificadorYoutube: 'abc-ABC_012' } });
+        const painel = apoioDocumentacao(resumo, { resumo: 'abc-ABC_012' });
         expect(painel.querySelector('.material-apoio iframe').src)
             .toBe('https://www.youtube-nocookie.com/embed/abc-ABC_012');
         expect(painel.querySelector('dialog iframe')).toBeNull();
         expect(painel.textContent).not.toContain('Vídeo de demonstração');
+    });
+
+    it.each([
+        ['casos-de-uso', 'casos-de-uso-stockmanager.svg'],
+        ['der', 'der-stockmanager.svg'],
+        ['arquitetura-software', 'arquitetura-stockmanager.svg'],
+    ])
+    ('apresenta um diagrama didático com descrição em %s', (id, arquivo) => {
+        mudarPara(id);
+        const figura = principal().querySelector('.exemplo-visual');
+        expect(figura.querySelector('img').src).toContain(arquivo);
+        expect(figura.querySelector('img').alt).not.toBe('');
+        expect(figura.querySelector('figcaption').textContent).not.toBe('');
     });
 
     it('expande ancestrais, reflete preenchimento e recolhe painéis sem recriar o editor', () => {

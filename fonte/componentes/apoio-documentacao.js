@@ -1,31 +1,22 @@
 import { elemento } from './elementos.js';
 import { modalInformativo } from './modal-informativo.js';
 import { enderecoVideo, reprodutorVideo } from './reprodutor-video.js';
-import { secoes } from '../secoes/indice.js';
-import { VIDEO_DEMONSTRACAO } from '../secoes/videos-documentacao.js';
-import { rotaSecao } from '../rotas.js';
+import { VIDEO_DEMONSTRACAO, VIDEOS_DOCUMENTACAO } from '../secoes/videos-documentacao.js';
 
-function mostrarMaterial(secao, demonstracao) {
-    const principal = secoes.find(({ identificador }) => identificador === secao.secaoPrincipal);
-    const idProprio = secao.video?.identificadorYoutube;
-    if (enderecoVideo(idProprio)) return [reprodutorVideo({ titulo: secao.titulo, video: secao.video })];
-    if (enderecoVideo(demonstracao)) {
-        if (enderecoVideo(principal?.video?.identificadorYoutube)) return [reprodutorVideo(principal)];
-        return [
-            elemento('p', { class: 'texto-secundario' }, 'Vídeo de demonstração do player.'),
-            reprodutorVideo({ titulo: 'Demonstração do player', video: { identificadorYoutube: demonstracao } }),
-        ];
-    }
-    if (secao.video) return [reprodutorVideo({ titulo: secao.titulo, video: secao.video })];
-    if (!principal?.video) return null;
-    return [elemento('p', { class: 'texto-secundario' }, 'O vídeo deste assunto fica em ',
-        elemento('a', { href: rotaSecao(principal.identificador) }, principal.titulo), '.')];
+function mostrarMaterial(secao, videos) {
+    const configurado = videos[secao.identificador];
+    // Entradas ainda sem gravação usam o vídeo provisório.
+    const identificadorYoutube = configurado === null ? VIDEO_DEMONSTRACAO : configurado;
+    if (!enderecoVideo(identificadorYoutube)) return null;
+    const demonstracao = identificadorYoutube === VIDEO_DEMONSTRACAO
+        ? [elemento('p', { class: 'texto-secundario' }, 'Vídeo de demonstração do player.')] : [];
+    return [...demonstracao, reprodutorVideo({ titulo: secao.titulo, video: { identificadorYoutube } })];
 }
 
-export function apoioDocumentacao(secao, demonstracao = VIDEO_DEMONSTRACAO) {
+export function apoioDocumentacao(secao, videos = VIDEOS_DOCUMENTACAO) {
     const titulo = elemento('h2', { id: 'titulo-apoio' }, 'Apoio à seção');
     const atributos = { class: 'painel apoio-documentacao', 'aria-labelledby': 'titulo-apoio' };
-    const material = mostrarMaterial(secao, demonstracao);
+    const material = mostrarMaterial(secao, videos);
     const video = material ? [elemento('div', { class: 'material-apoio' },
         elemento('h3', {}, 'Vídeo de apoio'), ...material)] : [];
 

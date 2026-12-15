@@ -30,6 +30,7 @@ export function mostrarConfiguracao({ obterChave, definirChave, configuracao, ar
     }, { titulo: 'Testar conexão com o Gemini', rotulo: 'Testar conexão',
         textoEnvio: 'O teste usa sua chave e envia uma mensagem fixa ao Gemini. Ele pode consumir cota e gerar cobrança conforme seu plano.' });
     const salvar = botao('Usar minha chave', () => {
+        if (obterChave()) return;
         const chave = campo.value.trim();
         if (!chaveGeminiValida(chave)) {
             informar('Cole somente o valor da chave gerada no Google AI Studio.', 'erro');
@@ -40,14 +41,15 @@ export function mostrarConfiguracao({ obterChave, definirChave, configuracao, ar
         campo.value = '';
         informar('Chave cadastrada nesta sessão. Use o teste de conexão para verificar o acesso ao Gemini.', 'sucesso');
         atualizar();
-    });
+        remover.focus();
+    }, { class: 'botao-primario' });
     const remover = botao('Remover chave', () => {
         definirChave('');
         campo.value = '';
         informar('Chave removida.', 'sucesso');
         atualizar();
-    });
-    remover.classList.add('botao-destrutivo');
+        campo.focus();
+    }, { class: 'botao-destrutivo' });
     const testar = botao('Testar conexão com o Gemini', dialogo.abrir, { class: 'com-icone' });
     testar.prepend(icone('teste'));
     dialogo.janela.addEventListener('close', () => testar.focus());
@@ -56,8 +58,9 @@ export function mostrarConfiguracao({ obterChave, definirChave, configuracao, ar
     function atualizar() {
         const propria = Boolean(obterChave());
         estado.textContent = propria ? 'Usando chave própria nesta sessão.' : 'Usando a chave institucional.';
-        salvar.disabled = testando;
-        salvar.classList.toggle('botao-primario', !propria);
+        salvar.hidden = propria;
+        salvar.disabled = testando || propria;
+        campo.disabled = propria;
         remover.disabled = testando || !propria;
         testar.disabled = testando || !propria || !endereco || !chaveSite;
         incluir.disabled = !propria;

@@ -1,1 +1,29 @@
-export const VIDEO_DEMONSTRACAO = 'Vy_--9hWcg0';
+export const VIDEO_DEMONSTRACAO = null;
+
+export const VIDEOS_DOCUMENTACAO = {
+    'orientacoes-gerais': 'Vy_--9hWcg0',
+    identificacao: VIDEO_DEMONSTRACAO,
+    resumo: VIDEO_DEMONSTRACAO,
+    'palavras-chave': VIDEO_DEMONSTRACAO,
+    introducao: VIDEO_DEMONSTRACAO,
+    justificativa: VIDEO_DEMONSTRACAO,
+    objetivos: VIDEO_DEMONSTRACAO,
+    'objetivo-geral': VIDEO_DEMONSTRACAO,
+    'objetivos-especificos': VIDEO_DEMONSTRACAO,
+    'revisao-literatura': VIDEO_DEMONSTRACAO,
+    'topicos-envolvidos': VIDEO_DEMONSTRACAO,
+    'comparativo-tecnologias': VIDEO_DEMONSTRACAO,
+    'materiais-metodos': VIDEO_DEMONSTRACAO,
+    'coleta-requisitos': VIDEO_DEMONSTRACAO,
+    requisitos: VIDEO_DEMONSTRACAO,
+    'requisitos-funcionais': VIDEO_DEMONSTRACAO,
+    'requisitos-nao-funcionais': VIDEO_DEMONSTRACAO,
+    metodologia: VIDEO_DEMONSTRACAO,
+    'casos-de-uso': VIDEO_DEMONSTRACAO,
+    der: VIDEO_DEMONSTRACAO,
+    'arquitetura-software': VIDEO_DEMONSTRACAO,
+    'resultados-discussao': VIDEO_DEMONSTRACAO,
+    'perspectivas-futuras': VIDEO_DEMONSTRACAO,
+    'consideracoes-finais': VIDEO_DEMONSTRACAO,
+    'referencias-bibliograficas': VIDEO_DEMONSTRACAO,
+};

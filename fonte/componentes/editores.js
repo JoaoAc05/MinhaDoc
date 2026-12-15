@@ -1,4 +1,5 @@
 import { botao, elemento } from './elementos.js';
+import { contarPalavras } from '../../compartilhado/contrato.js';
 import { LIMITE_CAMPO, LIMITE_LINHAS, LIMITE_TEXTO } from '../estado/limites.js';
 
 export function campo(rotulo, controle) {
@@ -12,11 +13,11 @@ export function vincular(controle, valor, atualizar) {
 }
 
 export function contarTexto(texto) {
-    const palavras = texto.match(/\S+/gu)?.length ?? 0;
+    const palavras = contarPalavras(texto);
     return { palavras, caracteres: [...texto].length };
 }
 
-export function editorTexto(valor, atualizar) {
+export function editorTexto(valor, atualizar, limite = LIMITE_TEXTO) {
     const contador = elemento('p', { class: 'contador', id: 'contador-texto' });
     function atualizarContador(texto) {
         const { palavras, caracteres } = contarTexto(texto);
@@ -24,7 +25,7 @@ export function editorTexto(valor, atualizar) {
     }
     atualizarContador(valor);
     const controle = vincular(elemento('textarea', {
-        rows: '8', maxlength: LIMITE_TEXTO, 'aria-describedby': 'contador-texto',
+        rows: '8', maxlength: limite, 'aria-describedby': 'contador-texto',
         placeholder: 'Comece a escrever aqui…',
     }), valor, (texto) => {
         atualizar(texto);

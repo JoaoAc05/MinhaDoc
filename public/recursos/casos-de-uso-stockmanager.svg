@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 265" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Diagrama de casos de uso do StockManager</title>
+  <desc id="descricao">Estoquista e Gerente ficam fora do StockManager. Ambos consultam o saldo. O Estoquista registra saídas e o Gerente consulta relatórios.</desc>
+  <rect width="560" height="265" rx="12" fill="#f7f8f5"/>
+  <g stroke="#026b36" stroke-width="2">
+    <rect x="115" y="20" width="330" height="225" rx="8" fill="#fff"/>
+    <path d="M75 133 180 82M75 133l105 14M485 133 380 82M485 133l-105 79" fill="none"/>
+    <ellipse cx="280" cy="82" rx="100" ry="23" fill="#e6f3eb"/>
+    <ellipse cx="280" cy="147" rx="100" ry="23" fill="#e6f3eb"/>
+    <ellipse cx="280" cy="212" rx="100" ry="23" fill="#e6f3eb"/>
+    <g fill="none" stroke-linecap="round">
+      <circle cx="52" cy="107" r="11"/>
+      <path d="M52 118v38m-23-23h46m-23 23-17 22m17-22 17 22"/>
+      <circle cx="508" cy="107" r="11"/>
+      <path d="M508 118v38m-23-23h46m-23 23-17 22m17-22 17 22"/>
+    </g>
+  </g>
+  <g fill="#123529" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">
+    <text x="280" y="47" font-weight="700">StockManager</text>
+    <text x="52" y="205">Estoquista</text>
+    <text x="508" y="205">Gerente</text>
+    <text x="280" y="88">Consultar saldo</text>
+    <text x="280" y="153">Registrar saída</text>
+    <text x="280" y="218">Consultar relatórios</text>
+  </g>
+</svg>
