@@ -34,7 +34,7 @@ Projeto público, sem comercialização, sem orçamento operacional (meta R$ 0),
 
 ## 3. Estrutura documental oficial para implementação
 
-O sumário corrigido informado pelo responsável prevalece sobre o DOCX antigo. Identificação e orientações gerais são páginas auxiliares, não entram na contagem dos 23 tópicos abaixo.
+O sumário corrigido informado pelo responsável prevalece sobre o DOCX antigo. Identificação e orientações gerais são páginas auxiliares e ficam fora da contagem dos 24 tópicos abaixo.
 
 | ID estável | Número/título | Modalidade | IA |
 |---|---|---|---|
@@ -57,12 +57,13 @@ O sumário corrigido informado pelo responsável prevalece sobre o DOCX antigo. 
 | casos-de-uso | 3.4 Casos de Uso | orientativa | não |
 | der | 3.5 Diagrama de Entidade e Relacionamento (DER) | orientativa | não |
 | arquitetura-software | 3.6 Arquitetura de Software | orientativa | não |
+| design-interface-usuario | 3.7 Design da Interface do Usuário (UI/UX) | orientativa | não |
 | resultados-discussao | 4 RESULTADOS E DISCUSSÕES | textual | sim |
 | perspectivas-futuras | 5 PERSPECTIVAS FUTURAS | textual | sim |
 | consideracoes-finais | 6 CONSIDERAÇÕES FINAIS | textual | sim |
 | referencias-bibliograficas | REFERÊNCIAS BIBLIOGRÁFICAS | orientativa | não |
 
-Total correto: **23 tópicos, 15 textuais, 4 estruturados, 4 orientativos; 19 validáveis**. A contagem anterior de 14 textuais e 5 estruturados estava incorreta. Objetivos e Requisitos são textuais e validáveis, não meros agrupadores. Resultados e discussões aceita apenas a dimensão textual; imagens ficam com o mentor. Referências não recebem nota nem certificação de existência.
+Total atual: **24 tópicos, 15 textuais, 4 estruturados e 5 orientativos**. Ao todo, 19 tópicos são validáveis. Objetivos e Requisitos são textuais e validáveis. Resultados e discussões aceita apenas a dimensão textual e as imagens ficam com o mentor. Referências não recebem nota nem certificação de existência.
 
 ### 3.1 Orientações pedagógicas de referência
 

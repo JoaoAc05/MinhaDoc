@@ -11,7 +11,7 @@ const ORDEM_OFICIAL = [
     'resumo', 'palavras-chave', 'introducao', 'justificativa', 'objetivos', 'objetivo-geral',
     'objetivos-especificos', 'revisao-literatura', 'topicos-envolvidos', 'comparativo-tecnologias',
     'materiais-metodos', 'coleta-requisitos', 'requisitos', 'requisitos-funcionais',
-    'requisitos-nao-funcionais', 'metodologia', 'casos-de-uso', 'der', 'arquitetura-software',
+    'requisitos-nao-funcionais', 'metodologia', 'casos-de-uso', 'der', 'arquitetura-software', 'design-interface-usuario',
     'resultados-discussao', 'perspectivas-futuras', 'consideracoes-finais', 'referencias-bibliograficas',
 ];
 
@@ -49,14 +49,14 @@ describe('Documentação', () => {
             ['orientacoes-gerais', 'identificacao', ...ORDEM_OFICIAL].map(rotaSecao));
         expect(topicos.map(({ numero }) => numero)).toEqual([
             '', '', '1', '1.1', '1.2', '1.2.1', '1.2.2', '2', '2.1', '2.2',
-            '3', '3.1', '3.2', '3.2.1', '3.2.2', '3.3', '3.4', '3.5', '3.6', '4', '5', '6', '',
+            '3', '3.1', '3.2', '3.2.1', '3.2.2', '3.3', '3.4', '3.5', '3.6', '3.7', '4', '5', '6', '',
         ]);
         expect(topicos.filter(({ tipo }) => tipo === 'texto')).toHaveLength(15);
         expect(topicos.filter(({ tipo }) => tipo === 'lista').map(({ identificador }) => identificador))
             .toEqual(['palavras-chave', 'objetivos-especificos']);
         expect(topicos.filter(({ tipo }) => tipo === 'tabela').map(({ identificador }) => identificador))
             .toEqual(['requisitos-funcionais', 'requisitos-nao-funcionais']);
-        expect(topicos.filter(({ tipo }) => tipo === 'orientacao')).toHaveLength(4);
+        expect(topicos.filter(({ tipo }) => tipo === 'orientacao')).toHaveLength(5);
         for (const secao of topicos) {
             mudarPara(secao.identificador);
             expect(principal().querySelectorAll('article')).toHaveLength(1);
@@ -81,26 +81,27 @@ describe('Documentação', () => {
         expect(principal().querySelector('.paginacao-anterior[aria-disabled="true"]')).not.toBeNull();
         expect(principal().querySelector('.paginacao-proximo').hash).toBe(rotaSecao('identificacao'));
         expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('1');
-        expect(numeros()).toEqual(['1', '2', '3', '4', '5', '…', '25']);
+        expect(numeros()).toEqual(['1', '2', '3', '4', '5', '…', '26']);
         mudarPara('resumo');
         expect(principal().querySelector('.paginacao-numeros a[title="Palavras-chave"]').hash)
             .toBe(rotaSecao('palavras-chave'));
         mudarPara('palavras-chave');
-        expect(numeros()).toEqual(['1', '2', '3', '4', '5', '…', '25']);
+        expect(numeros()).toEqual(['1', '2', '3', '4', '5', '…', '26']);
         mudarPara('introducao');
-        expect(numeros()).toEqual(['1', '…', '4', '5', '6', '…', '25']);
+        expect(numeros()).toEqual(['1', '…', '4', '5', '6', '…', '26']);
         mudarPara('arquitetura-software');
-        expect(numeros()).toEqual(['1', '…', '20', '21', '22', '…', '25']);
+        expect(numeros()).toEqual(['1', '…', '20', '21', '22', '…', '26']);
+        expect(principal().querySelector('.paginacao-proximo').hash).toBe(rotaSecao('design-interface-usuario'));
         mudarPara('resultados-discussao');
-        expect(numeros()).toEqual(['1', '…', '21', '22', '23', '24', '25']);
+        expect(numeros()).toEqual(['1', '…', '22', '23', '24', '25', '26']);
         mudarPara('referencias-bibliograficas');
         expect(principal().querySelector('.paginacao-proximo[aria-disabled="true"]')).not.toBeNull();
-        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('25');
-        expect(numeros()).toEqual(['1', '…', '21', '22', '23', '24', '25']);
+        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('26');
+        expect(numeros()).toEqual(['1', '…', '22', '23', '24', '25', '26']);
         expect(principal().querySelector('a[href="#/pesquisa-cientifica/citacoes-referencias"]')).not.toBeNull();
         mudarPara('consideracoes-finais');
-        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('24');
-        expect(principal().querySelector('.paginacao-numeros a[aria-label^="Página 23"]').hash)
+        expect(principal().querySelector('.paginacao [aria-current="page"]').textContent).toBe('25');
+        expect(principal().querySelector('.paginacao-numeros a[aria-label^="Página 24"]').hash)
             .toBe(rotaSecao('perspectivas-futuras'));
     });
 
@@ -125,6 +126,7 @@ describe('Documentação', () => {
         ['casos-de-uso', 'casos-de-uso-stockmanager.svg'],
         ['der', 'der-stockmanager.svg'],
         ['arquitetura-software', 'arquitetura-stockmanager.svg'],
+        ['design-interface-usuario', 'prototipos-stockmanager.svg'],
     ])
     ('apresenta um diagrama didático com descrição em %s', (id, arquivo) => {
         mudarPara(id);

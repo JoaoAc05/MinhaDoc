@@ -14,10 +14,12 @@ function mostrarEditor(secao, conteudos) {
     return editorTexto(valor, (texto) => { conteudos[identificador] = texto; }, secao.limiteTexto);
 }
 
-function mostrarExemploVisual({ arquivo, alternativa, legenda }) {
+function mostrarExemploVisual({ arquivo, titulo, alternativa, legenda }) {
     return elemento('figure', { class: 'exemplo-visual' },
+        elemento('figcaption', { class: 'texto-secundario' }, titulo),
         elemento('img', { src: import.meta.env.BASE_URL + 'recursos/' + arquivo, alt: alternativa, loading: 'lazy' }),
-        elemento('figcaption', { class: 'texto-secundario' }, legenda));
+        elemento('p', { class: 'texto-secundario' }, 'Fonte: Desenvolvido pelo autor (2026).'),
+        elemento('p', { class: 'texto-secundario' }, legenda));
 }
 
 function mostrarConteudo(secao, projeto, avaliador) {

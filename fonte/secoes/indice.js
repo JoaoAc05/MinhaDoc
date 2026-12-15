@@ -17,6 +17,7 @@ import metodologia from './metodologia.js';
 import casosDeUso from './casos-de-uso.js';
 import der from './der.js';
 import arquiteturaSoftware from './arquitetura-software.js';
+import designInterfaceUsuario from './design-interface-usuario.js';
 import resultadosDiscussao from './resultados-discussao.js';
 import perspectivasFuturas from './perspectivas-futuras.js';
 import consideracoesFinais from './consideracoes-finais.js';
@@ -43,6 +44,7 @@ export const topicos = [
     casosDeUso,
     der,
     arquiteturaSoftware,
+    designInterfaceUsuario,
     resultadosDiscussao,
     perspectivasFuturas,
     consideracoesFinais,

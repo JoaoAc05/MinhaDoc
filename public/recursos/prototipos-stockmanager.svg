@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Protótipos do StockManager para web e celular</title>
+  <desc id="descricao">A tela web permite buscar produtos e consultar o estoque. A tela mobile permite informar uma quantidade e confirmar a saída de um produto.</desc>
+  <rect width="640" height="400" rx="14" fill="#f7f8f5"/>
+  <g font-family="Inter, system-ui, sans-serif">
+    <g fill="#fff" stroke="#75837b">
+      <rect x="20" y="48" width="368" height="308" rx="10"/>
+      <rect x="420" y="48" width="200" height="330" rx="18"/>
+    </g>
+    <path d="M20 88h368M420 88h200" stroke="#75837b"/>
+    <g fill="#123529" font-size="16" font-weight="700">
+      <text x="20" y="31">01 · Consulta de estoque · Web</text>
+      <text x="420" y="31" font-size="14">02 · Registro de saída · Mobile</text>
+      <text x="38" y="75">StockManager</text>
+      <text x="438" y="75">StockManager</text>
+      <text x="38" y="120" font-size="22">Estoque</text>
+      <text x="438" y="120" font-size="19">Registrar saída</text>
+    </g>
+    <g fill="#f7f8f5" stroke="#75837b">
+      <rect x="38" y="138" width="332" height="34" rx="6"/>
+      <rect x="438" y="225" width="164" height="35" rx="6"/>
+    </g>
+    <rect x="38" y="187" width="332" height="34" rx="4" fill="#e6f3eb"/>
+    <path d="M38 252h332M38 286h332M38 320h332" stroke="#dce3de"/>
+    <rect x="438" y="279" width="164" height="40" rx="6" fill="#026b36"/>
+    <g fill="#25332d" font-size="15">
+      <text x="51" y="160">Buscar produto</text>
+      <text x="51" y="209" font-weight="700">Produto</text>
+      <text x="288" y="209" font-weight="700">Saldo</text>
+      <text x="51" y="243">Caderno A5</text><text x="288" y="243">20 un.</text>
+      <text x="51" y="277">Caneta azul</text><text x="288" y="277">45 un.</text>
+      <text x="51" y="311">Pasta plástica</text><text x="288" y="311">12 un.</text>
+      <text x="438" y="156" font-weight="700">Caderno A5</text>
+      <text x="438" y="181">Saldo atual: 20 un.</text>
+      <text x="438" y="216">Quantidade</text>
+      <text x="451" y="248">3</text>
+      <text x="438" y="346">Saldo após saída: 17 un.</text>
+    </g>
+    <text x="520" y="305" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Confirmar saída</text>
+  </g>
+</svg>

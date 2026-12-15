@@ -22,6 +22,7 @@ export const VIDEOS_DOCUMENTACAO = {
     'casos-de-uso': VIDEO_DEMONSTRACAO,
     der: VIDEO_DEMONSTRACAO,
     'arquitetura-software': VIDEO_DEMONSTRACAO,
+    'design-interface-usuario': VIDEO_DEMONSTRACAO,
     'resultados-discussao': VIDEO_DEMONSTRACAO,
     'perspectivas-futuras': VIDEO_DEMONSTRACAO,
     'consideracoes-finais': VIDEO_DEMONSTRACAO,
